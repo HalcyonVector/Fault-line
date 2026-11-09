@@ -1,14 +1,12 @@
 # Fault Line: Live Earthquakes on the Plates That Make Them
 
-[![CI](https://github.com/HalcyonVector/Fault-line/actions/workflows/ci.yml/badge.svg)](https://github.com/HalcyonVector/Fault-line/actions/workflows/ci.yml)
-
 A live earthquake observatory. Every event the USGS has located in the last hour, day, week or month, drawn on a dark cartographic map of the tectonic plate boundaries that cause most of them. Pick any quake and it tells you which plates are involved and which one is diving under which, how strongly nearby cities probably shook, how many aftershocks have followed so far and how likely more are. Compare that estimate with what USGS actually measured (ShakeMap) and what people reported feeling. Spin a 3D globe where every quake sits at its true depth, so the slabs of subducting plates appear inside the Earth. Search the archive back to 1900, replay any window as an animation, set your location to see what you might feel, and get alerts when something big happens or something hits close to home.
 
-Built with React, TypeScript, d3-geo, three.js and Express on free, keyless public data (the USGS real-time feeds, Peter Bird's PB2002 plate model and Natural Earth), ready to run for $0/month on Render.
+Built with React, TypeScript, d3-geo, three.js and Express on keyless public data (the USGS real-time feeds, Peter Bird's PB2002 plate model and Natural Earth), hosted on Render.
 
 > **What it's for:** keep it open in a tab to watch the planet's seismicity in real time, then click into any event to understand it the way a seismologist would read it, not just as a dot and a number.
 
-**Live demo:** [fault-line.onrender.com](https://fault-line.onrender.com/) (Render's free tier sleeps when idle, so the first load can take up to a minute)
+**Live demo:** [fault-line.onrender.com](https://fault-line.onrender.com/) (the Render deployment sleeps when idle, so the first load can take up to a minute)
 
 ![Live map on fault-line.onrender.com: plate boundaries, the past day of quakes, the event feed and the replay timeline](docs/screenshots/overview.png)
 
@@ -349,7 +347,7 @@ npm test
 - **Alerts only fire while a tab is open.** There is no push server.
 - **The month window is M2.5+ only**, to keep the payload light; smaller events are in the hour, day and week windows.
 - **USGS feeds lag reality** by minutes for automatic solutions and can be revised later; magnitudes and locations of fresh events often change.
-- **Render's free tier sleeps when idle**, so the first visit after a quiet spell is slow.
+- **The Render deployment sleeps when idle**, so the first visit after a quiet spell is slow.
 
 ---
 
@@ -371,6 +369,6 @@ GitHub: [@HalcyonVector](https://github.com/HalcyonVector)
 
 ---
 
-## 📄 License
+## License
 
 MIT License. See [LICENSE](./LICENSE). Free to use, modify, and distribute, with no warranty.

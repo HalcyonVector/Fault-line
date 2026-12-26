@@ -14,7 +14,7 @@
 //     (Natural Earth, public domain)
 //
 // Outputs:
-//   server/src/data/plateSteps.json      every boundary step, for nearest-boundary classification
+//   client/src/data/plateSteps.json      every boundary step, for nearest-boundary classification
 //   client/src/data/plateBoundaries.json the same steps chained into drawable polylines, per class
 //   client/src/data/cities.json          cities with population >= 100k, for nearby-city shaking estimates
 
@@ -46,7 +46,7 @@ for (const s of steps) {
   );
 }
 fs.writeFileSync(
-  path.join(ROOT, 'server/src/data/plateSteps.json'),
+  path.join(ROOT, 'client/src/data/plateSteps.json'),
   JSON.stringify({ source: 'Bird (2003) PB2002, via fraxen/tectonicplates (ODC-BY 1.0)', classes: CLASSES, boundaries: bounds, stride: 7, steps: flat }),
 );
 

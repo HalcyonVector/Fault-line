@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { archiveParams, type ArchiveQuery } from '../lib/archive';
 import type { Quake } from '../types';
+import { searchArchive } from '../usgs/events';
 
 export interface ArchiveState {
   quakes: Quake[];
@@ -18,14 +19,12 @@ export function useArchive(query: ArchiveQuery | null): ArchiveState {
     if (!key) return;
     const controller = new AbortController();
     setState((s) => ({ ...s, loading: true, error: null }));
-    fetch(`/api/archive?${key}`, { signal: controller.signal })
-      .then(async (res) => {
-        const body = await res.json();
-        if (!res.ok) throw new Error(body.message ?? 'Archive search failed');
-        setState({ quakes: body.quakes, truncated: body.truncated, loading: false, error: null });
+    searchArchive(new URLSearchParams(key), controller.signal)
+      .then(({ quakes, truncated }) => {
+        if (!controller.signal.aborted) setState({ quakes, truncated, loading: false, error: null });
       })
       .catch((err) => {
-        if (err.name !== 'AbortError') setState({ quakes: [], truncated: false, loading: false, error: err.message });
+        if (!controller.signal.aborted) setState({ quakes: [], truncated: false, loading: false, error: err.message });
       });
     return () => controller.abort();
   }, [key]);

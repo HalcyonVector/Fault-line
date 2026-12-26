@@ -61,7 +61,7 @@ export const ARCHIVE_PRESETS: ArchivePreset[] = [
   },
 ];
 
-/** Query string for GET /api/archive. */
+/** The search as flat text values, checked by buildArchiveQuery before it goes to USGS. */
 export function archiveParams(q: ArchiveQuery): URLSearchParams {
   const p = new URLSearchParams({ start: q.start, end: q.end, minmag: String(q.minMag), orderby: q.orderBy, limit: String(q.limit) });
   if (q.near) {

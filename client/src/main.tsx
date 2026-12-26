@@ -18,7 +18,7 @@ createRoot(document.getElementById('root')!).render(
 // Only in production builds: in dev the service worker would cache Vite's module graph and fight HMR.
 if (import.meta.env.PROD && 'serviceWorker' in navigator) {
   window.addEventListener('load', () => {
-    navigator.serviceWorker.register('/sw.js').catch(() => {
+    navigator.serviceWorker.register('./sw.js').catch(() => {
       // Offline shell caching is a nice-to-have; failure shouldn't be user-visible.
     });
   });

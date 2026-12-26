@@ -1,6 +1,6 @@
 export type PlateKind = 'subduction' | 'convergent' | 'divergent' | 'transform';
 
-/** Nearest plate boundary context, attached server-side from the PB2002 model. */
+/** Nearest plate boundary context, worked out from the PB2002 model. */
 export interface PlateContext {
   stepClass: string;
   kind: PlateKind;
@@ -13,7 +13,7 @@ export interface PlateContext {
   relativeVelocityMmYr: number;
 }
 
-/** A single normalized event, as served by GET /api/quakes. */
+/** A single normalized event. */
 export interface Quake {
   id: string;
   mag: number;
@@ -44,8 +44,7 @@ export interface QuakeFeedResponse {
   feed: string;
   quakes: Quake[];
   generatedAt: number | null;
-  fetchedAt: string;
-  cached: boolean;
+  /** True when a refresh failed and these are the last good quakes. */
   stale: boolean;
 }
 
@@ -63,7 +62,7 @@ export interface AlertSettings {
   nearMinMmi: number;
 }
 
-/** USGS ShakeMap contours and "Did You Feel It?" cells for one event, from GET /api/quakes/:id/observed. */
+/** USGS ShakeMap contours and "Did You Feel It?" cells for one event. */
 export interface ObservedShaking {
   eventId: string;
   shakemap: { maxMmi: number | null; contours: { mmi: number; lines: [number, number][][] }[]; url: string | null } | null;

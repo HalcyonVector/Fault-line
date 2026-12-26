@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { FeedRange, QuakeFeedResponse } from '../types';
+import { fetchQuakes } from '../usgs/feed';
 
 const POLL_MS: Record<FeedRange, number> = { hour: 30_000, day: 60_000, week: 90_000, month: 300_000 };
 
@@ -12,7 +13,7 @@ export interface FeedState {
   refresh: () => void;
 }
 
-/** Polls GET /api/quakes for one range; keeps the previous range's data on screen until the new one lands. */
+/** Polls the USGS feed for one range; keeps the previous range's data on screen until the new one lands. */
 export function useQuakeFeed(range: FeedRange): FeedState {
   const [data, setData] = useState<QuakeFeedResponse | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -30,15 +31,13 @@ export function useQuakeFeed(range: FeedRange): FeedState {
       const id = ++reqId.current;
       setLoading(true);
       try {
-        const res = await fetch(`/api/quakes?range=${range}`, { signal: controller.signal });
-        const body = await res.json();
-        if (!res.ok) throw new Error(body.message ?? `Feed error ${res.status}`);
+        const next = await fetchQuakes(range, controller.signal);
         if (cancelled || id !== reqId.current) return;
-        setData(body as QuakeFeedResponse);
+        setData(next);
         setError(null);
         setReceivedAt(Date.now());
       } catch (err) {
-        if (cancelled || (err as Error).name === 'AbortError') return;
+        if (cancelled) return;
         setError(err instanceof Error ? err.message : 'Could not reach the quake feed');
       } finally {
         if (!cancelled) {

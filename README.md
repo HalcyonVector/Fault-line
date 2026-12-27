@@ -194,7 +194,7 @@ Fault-line/
     ├── public/                       # Manifest, service worker, icons
     └── src/
         ├── App.tsx                   # State, filters, replay, alerts, keyboard, layout
-        ├── styles.css                # Design system and responsive layout
+        ├── styles.css, styles/       # Design system and responsive layout
         ├── types.ts
         ├── api/                      # useQuakeFeed, useArchive, useObserved
         ├── usgs/

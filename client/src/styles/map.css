@@ -1,0 +1,438 @@
+/* ---------- Map ---------- */
+
+.map {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse at 50% 40%, #0d131b 0%, var(--bg) 70%);
+  touch-action: none;
+  cursor: grab;
+  user-select: none;
+  overflow: hidden;
+}
+
+.map:active {
+  cursor: grabbing;
+}
+
+.map-picking,
+.map-picking:active {
+  cursor: crosshair;
+}
+
+.map-svg {
+  display: block;
+}
+
+.graticule {
+  fill: none;
+  stroke: rgba(255, 255, 255, 0.035);
+  stroke-width: 0.6;
+  vector-effect: non-scaling-stroke;
+}
+
+.land {
+  fill: #18202a;
+  stroke: #26313d;
+  stroke-width: 0.7;
+  vector-effect: non-scaling-stroke;
+}
+
+.borders {
+  fill: none;
+  stroke: rgba(255, 255, 255, 0.055);
+  stroke-width: 0.6;
+  vector-effect: non-scaling-stroke;
+}
+
+.sphere-edge {
+  fill: none;
+  stroke: rgba(255, 255, 255, 0.09);
+  stroke-width: 1;
+  vector-effect: non-scaling-stroke;
+}
+
+.plate {
+  fill: none;
+  stroke-width: 1.3;
+  stroke-opacity: 0.5;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+  vector-effect: non-scaling-stroke;
+}
+
+.plate-subduction {
+  stroke-width: 1.8;
+  stroke-opacity: 0.6;
+}
+
+.plate-divergent {
+  stroke-dasharray: 5 3;
+}
+
+.quake {
+  fill-opacity: 0.78;
+  stroke: rgba(8, 11, 16, 0.7);
+  stroke-width: 0.6;
+  vector-effect: non-scaling-stroke;
+  cursor: pointer;
+  transition: fill-opacity 0.15s;
+}
+
+.quake:hover {
+  fill-opacity: 1;
+  stroke: #fff;
+  stroke-width: 1.2;
+}
+
+.halo {
+  fill-opacity: 0.12;
+  pointer-events: none;
+}
+
+.quake-big {
+  fill-opacity: 0.88;
+  stroke: rgba(255, 255, 255, 0.55);
+  stroke-width: 1;
+}
+
+.pulse {
+  fill: none;
+  stroke-width: 1.5;
+  vector-effect: non-scaling-stroke;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: ripple 2.4s cubic-bezier(0.1, 0.6, 0.3, 1) infinite;
+  pointer-events: none;
+}
+
+@keyframes ripple {
+  from {
+    transform: scale(1);
+    opacity: 0.9;
+  }
+  to {
+    transform: scale(4.5);
+    opacity: 0;
+  }
+}
+
+.contour {
+  fill-opacity: 0.07;
+  stroke-opacity: 0.75;
+  stroke-width: 1.2;
+  vector-effect: non-scaling-stroke;
+  pointer-events: none;
+  animation: fade-in 0.5s ease-out;
+}
+
+.contour-label {
+  font-family: var(--mono);
+  font-weight: 500;
+  text-anchor: middle;
+  paint-order: stroke;
+  stroke: rgba(8, 11, 16, 0.85);
+  stroke-width: 3px;
+  vector-effect: non-scaling-stroke;
+  pointer-events: none;
+}
+
+.shakemap-line {
+  fill: none;
+  stroke-width: 1.6;
+  stroke-opacity: 0.9;
+  vector-effect: non-scaling-stroke;
+  pointer-events: none;
+  animation: fade-in 0.5s ease-out;
+}
+
+.dyfi-cell {
+  fill-opacity: 0.55;
+  stroke: rgba(8, 11, 16, 0.35);
+  stroke-width: 0.5;
+  vector-effect: non-scaling-stroke;
+  pointer-events: none;
+  animation: fade-in 0.5s ease-out;
+}
+
+.zone {
+  fill: none;
+  stroke: rgba(255, 255, 255, 0.5);
+  stroke-width: 1;
+  stroke-dasharray: 3 4;
+  vector-effect: non-scaling-stroke;
+  pointer-events: none;
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+.selected-ring {
+  fill: none;
+  stroke: #fff;
+  stroke-width: 2;
+  pointer-events: none;
+}
+
+.selected-ring-pulse {
+  stroke-width: 1.5;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: ripple 1.8s ease-out infinite;
+}
+
+.city circle {
+  fill: #fff;
+  stroke: rgba(8, 11, 16, 0.9);
+  stroke-width: 1;
+  vector-effect: non-scaling-stroke;
+}
+
+.city text {
+  fill: var(--ink);
+  font-weight: 650;
+  paint-order: stroke;
+  stroke: rgba(8, 11, 16, 0.9);
+  stroke-width: 3px;
+  vector-effect: non-scaling-stroke;
+  pointer-events: none;
+}
+
+.you-halo {
+  fill: rgba(61, 220, 211, 0.12);
+  stroke: rgba(61, 220, 211, 0.6);
+  stroke-width: 1;
+}
+
+.you-dot {
+  fill: #3ddcd3;
+  stroke: #062a2a;
+  stroke-width: 1.5;
+}
+
+.you text {
+  fill: #9ff3ee;
+  font-size: 11px;
+  font-weight: 700;
+  paint-order: stroke;
+  stroke: rgba(8, 11, 16, 0.9);
+  stroke-width: 3px;
+}
+
+.map-tip {
+  position: absolute;
+  z-index: 30;
+  pointer-events: none;
+  transform: translate(-50%, calc(-100% - 14px));
+  background: var(--panel-solid);
+  border: 1px solid var(--line-2);
+  border-radius: 9px;
+  padding: 7px 10px;
+  font-size: 12.5px;
+  max-width: 280px;
+  box-shadow: var(--shadow);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.map-tip strong {
+  font-family: var(--mono);
+  color: var(--accent-2);
+  margin-right: 4px;
+}
+
+.map-tip span {
+  display: block;
+  color: var(--muted);
+  font-size: 11.5px;
+  margin-top: 2px;
+}
+
+.map-zoom {
+  position: absolute;
+  z-index: 4;
+  display: flex;
+  flex-direction: column;
+  border-radius: 10px;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  background: var(--panel);
+  backdrop-filter: blur(14px);
+  box-shadow: var(--shadow);
+  transition: right 0.28s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.map-zoom button {
+  width: 34px;
+  height: 32px;
+  border: 0;
+  background: transparent;
+  color: var(--ink-2);
+  font-size: 17px;
+  display: grid;
+  place-items: center;
+}
+
+.map-zoom button + button {
+  border-top: 1px solid var(--line);
+}
+
+.map-zoom button:hover {
+  background: var(--raised-2);
+  color: var(--ink);
+}
+
+.map-picking-hint {
+  position: absolute;
+  top: 80px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 25;
+  background: #3ddcd3;
+  color: #04201f;
+  font-weight: 700;
+  padding: 8px 14px;
+  border-radius: 999px;
+  font-size: 13px;
+  box-shadow: var(--shadow);
+  pointer-events: none;
+}
+
+.view-switch {
+  position: absolute;
+  z-index: 6;
+  background: var(--panel);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  box-shadow: var(--shadow);
+}
+
+.globe {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse at 50% 45%, #0e141c 0%, var(--bg) 70%);
+  cursor: grab;
+  touch-action: none;
+  overflow: hidden;
+}
+
+.globe:active {
+  cursor: grabbing;
+}
+
+.globe canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.globe-note {
+  position: absolute;
+  font-size: 11.5px;
+  color: var(--muted);
+  pointer-events: none;
+  white-space: nowrap;
+}
+
+.globe-failed {
+  display: grid;
+  place-items: center;
+  padding: 40px;
+  color: var(--ink-2);
+  text-align: center;
+}
+
+/* ---------- Legend ---------- */
+
+.legend {
+  position: absolute;
+  z-index: 4;
+  margin-left: 14px;
+  margin-bottom: 14px;
+  background: var(--panel);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 8px 12px 10px;
+  width: 210px;
+  font-size: 11.5px;
+  box-shadow: var(--shadow);
+}
+
+.legend-closed {
+  width: auto;
+  padding-bottom: 8px;
+}
+
+.legend-toggle {
+  border: 0;
+  background: none;
+  padding: 0;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 10.5px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  font-weight: 700;
+  color: var(--muted);
+}
+
+.legend-row {
+  margin-top: 9px;
+}
+
+.legend-title {
+  display: block;
+  color: var(--ink-2);
+  font-weight: 650;
+  margin-bottom: 5px;
+}
+
+.legend-gradient {
+  height: 7px;
+  border-radius: 4px;
+}
+
+.legend-ticks {
+  display: flex;
+  justify-content: space-between;
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: 10px;
+  margin-top: 3px;
+}
+
+.legend-circle {
+  fill: rgba(255, 153, 64, 0.35);
+  stroke: rgba(255, 153, 64, 0.9);
+}
+
+.legend-sizes text {
+  fill: var(--muted);
+  font-family: var(--mono);
+  font-size: 10px;
+}
+
+.legend-plates {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 3px 8px;
+  color: var(--ink-2);
+}
+
+.legend-plates i {
+  display: inline-block;
+  width: 12px;
+  height: 3px;
+  border-radius: 2px;
+  margin-right: 6px;
+  vertical-align: middle;
+}

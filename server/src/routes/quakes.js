@@ -7,12 +7,10 @@ const router = Router();
 router.get('/', async (req, res) => {
   const range = typeof req.query.range === 'string' ? req.query.range : DEFAULT_RANGE;
   if (!RANGES[range]) {
-    return res
-      .status(400)
-      .json({
-        error: 'bad_range',
-        message: `range must be one of ${Object.keys(RANGES).join(', ')}`,
-      });
+    return res.status(400).json({
+      error: 'bad_range',
+      message: `range must be one of ${Object.keys(RANGES).join(', ')}`,
+    });
   }
   try {
     res.set('Cache-Control', 'no-store');

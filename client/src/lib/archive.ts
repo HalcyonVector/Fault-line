@@ -31,19 +31,40 @@ export const ARCHIVE_PRESETS: ArchivePreset[] = [
     id: 'great',
     label: 'Great quakes since 1900',
     description: 'Every M8+ in the instrumental record',
-    build: (today) => ({ start: '1900-01-01', end: iso(today), minMag: 8, near: null, orderBy: 'magnitude', limit: 500 }),
+    build: (today) => ({
+      start: '1900-01-01',
+      end: iso(today),
+      minMag: 8,
+      near: null,
+      orderBy: 'magnitude',
+      limit: 500,
+    }),
   },
   {
     id: 'major2000',
     label: 'M7+ since 2000',
     description: 'Major earthquakes this century',
-    build: (today) => ({ start: '2000-01-01', end: iso(today), minMag: 7, near: null, orderBy: 'magnitude', limit: 1000 }),
+    build: (today) => ({
+      start: '2000-01-01',
+      end: iso(today),
+      minMag: 7,
+      near: null,
+      orderBy: 'magnitude',
+      limit: 1000,
+    }),
   },
   {
     id: 'year',
     label: 'Past year, M5.5+',
     description: 'A year of strong quakes worldwide',
-    build: (today) => ({ start: yearsAgo(today, 1), end: iso(today), minMag: 5.5, near: null, orderBy: 'magnitude', limit: 2000 }),
+    build: (today) => ({
+      start: yearsAgo(today, 1),
+      end: iso(today),
+      minMag: 5.5,
+      near: null,
+      orderBy: 'magnitude',
+      limit: 2000,
+    }),
   },
   {
     id: 'near',
@@ -63,7 +84,13 @@ export const ARCHIVE_PRESETS: ArchivePreset[] = [
 
 /** The search as flat text values, checked by buildArchiveQuery before it goes to USGS. */
 export function archiveParams(q: ArchiveQuery): URLSearchParams {
-  const p = new URLSearchParams({ start: q.start, end: q.end, minmag: String(q.minMag), orderby: q.orderBy, limit: String(q.limit) });
+  const p = new URLSearchParams({
+    start: q.start,
+    end: q.end,
+    minmag: String(q.minMag),
+    orderby: q.orderBy,
+    limit: String(q.limit),
+  });
   if (q.near) {
     p.set('lat', q.near.lat.toFixed(3));
     p.set('lon', q.near.lon.toFixed(3));
@@ -74,7 +101,10 @@ export function archiveParams(q: ArchiveQuery): URLSearchParams {
 
 /** Span of an archive query in epoch ms: start of the first day to the end of the last. */
 export function archiveSpan(q: ArchiveQuery): { startMs: number; endMs: number } {
-  return { startMs: Date.parse(`${q.start}T00:00:00Z`), endMs: Date.parse(`${q.end}T23:59:59Z`) + 1000 };
+  return {
+    startMs: Date.parse(`${q.start}T00:00:00Z`),
+    endMs: Date.parse(`${q.end}T23:59:59Z`) + 1000,
+  };
 }
 
 /** A short human summary, e.g. "M8+ · 1900–2026 · worldwide". */

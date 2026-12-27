@@ -16,7 +16,10 @@ const [[, y0], [, y1]] = path.bounds(sphere);
 export const WORLD_HEIGHT = Math.ceil(y1 - y0);
 projection.translate([projection.translate()[0], projection.translate()[1] - y0]);
 
-const topo = countries as unknown as Topology<{ countries: GeometryCollection; land: GeometryCollection }>;
+const topo = countries as unknown as Topology<{
+  countries: GeometryCollection;
+  land: GeometryCollection;
+}>;
 
 export const SPHERE_PATH = path(sphere) ?? '';
 export const GRATICULE_PATH = path(geoGraticule10()) ?? '';
@@ -24,13 +27,26 @@ export const LAND_PATH = path(feature(topo, topo.objects.land)) ?? '';
 export const BORDERS_PATH = path(mesh(topo, topo.objects.countries, (a, b) => a !== b)) ?? '';
 
 const CLASS_KIND: Record<string, PlateKind> = {
-  SUB: 'subduction', OCB: 'convergent', CCB: 'convergent', OSR: 'divergent', CRB: 'divergent', OTF: 'transform', CTF: 'transform',
+  SUB: 'subduction',
+  OCB: 'convergent',
+  CCB: 'convergent',
+  OSR: 'divergent',
+  CRB: 'divergent',
+  OTF: 'transform',
+  CTF: 'transform',
 };
 
 /** One SVG path per boundary kind, so each can be styled and toggled as a layer. */
 export const PLATE_PATHS: Record<PlateKind, string> = (() => {
-  const byKind: Record<PlateKind, [number, number][][]> = { subduction: [], convergent: [], divergent: [], transform: [] };
-  for (const [cls, lines] of Object.entries(plateLines as unknown as Record<string, [number, number][][]>)) {
+  const byKind: Record<PlateKind, [number, number][][]> = {
+    subduction: [],
+    convergent: [],
+    divergent: [],
+    transform: [],
+  };
+  for (const [cls, lines] of Object.entries(
+    plateLines as unknown as Record<string, [number, number][][]>,
+  )) {
     byKind[CLASS_KIND[cls]].push(...lines);
   }
   const out = {} as Record<PlateKind, string>;
@@ -61,7 +77,14 @@ const KM_PER_DEGREE = 111.195;
 /** SVG path for a geodesic circle of `radiusKm` around a point; d3 clips it at the antimeridian. */
 export function circlePath(lon: number, lat: number, radiusKm: number): string {
   if (radiusKm <= 0) return '';
-  return path(geoCircle().center([lon, lat]).radius(radiusKm / KM_PER_DEGREE).precision(2)()) ?? '';
+  return (
+    path(
+      geoCircle()
+        .center([lon, lat])
+        .radius(radiusKm / KM_PER_DEGREE)
+        .precision(2)(),
+    ) ?? ''
+  );
 }
 
 /** SVG path for arbitrary lon/lat line work (ShakeMap contours). */

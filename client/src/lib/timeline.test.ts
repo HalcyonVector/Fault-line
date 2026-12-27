@@ -2,11 +2,16 @@ import { describe, it, expect } from 'vitest';
 import { binByTime, visibleAt, advanceCursor } from './timeline';
 import type { Quake } from '../types';
 
-const q = (id: string, mag: number, time: number | null) => ({ id, mag, time } as Quake);
+const q = (id: string, mag: number, time: number | null) => ({ id, mag, time }) as Quake;
 
 describe('binByTime', () => {
   it('counts events per bin and tracks the largest magnitude', () => {
-    const bins = binByTime([q('a', 2, 5), q('b', 4, 7), q('c', 3, 15), q('old', 9, -100), q('none', 9, null)], 20, 20, 10);
+    const bins = binByTime(
+      [q('a', 2, 5), q('b', 4, 7), q('c', 3, 15), q('old', 9, -100), q('none', 9, null)],
+      20,
+      20,
+      10,
+    );
     expect(bins).toHaveLength(2);
     expect(bins[0]).toMatchObject({ start: 0, end: 10, count: 2, maxMag: 4 });
     expect(bins[1]).toMatchObject({ count: 1, maxMag: 3 });

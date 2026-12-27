@@ -2,7 +2,8 @@ import { describe, it, expect } from 'vitest';
 import { alertReason, newArrivals, DEFAULT_ALERT_SETTINGS } from './alerts';
 import type { Quake } from '../types';
 
-const q = (over: Partial<Quake>) => ({ id: 'x', mag: 3, lon: 0, lat: 0, depthKm: 10, ...over } as Quake);
+const q = (over: Partial<Quake>) =>
+  ({ id: 'x', mag: 3, lon: 0, lat: 0, depthKm: 10, ...over }) as Quake;
 const home = { lat: 35.68, lon: 139.69, label: 'Tokyo' };
 
 describe('alertReason', () => {
@@ -15,7 +16,9 @@ describe('alertReason', () => {
     expect(r).toMatch(/Possibly felt at Tokyo/);
   });
   it('stays quiet for the same quake far away', () => {
-    expect(alertReason(q({ mag: 4.5, lon: -70, lat: -30 }), DEFAULT_ALERT_SETTINGS, home)).toBeNull();
+    expect(
+      alertReason(q({ mag: 4.5, lon: -70, lat: -30 }), DEFAULT_ALERT_SETTINGS, home),
+    ).toBeNull();
   });
 });
 
@@ -24,6 +27,8 @@ describe('newArrivals', () => {
     expect(newArrivals([q({ id: 'a' })], null)).toEqual([]);
   });
   it('returns only unseen events afterwards', () => {
-    expect(newArrivals([q({ id: 'a' }), q({ id: 'b' })], new Set(['a'])).map((x) => x.id)).toEqual(['b']);
+    expect(newArrivals([q({ id: 'a' }), q({ id: 'b' })], new Set(['a'])).map((x) => x.id)).toEqual([
+      'b',
+    ]);
   });
 });

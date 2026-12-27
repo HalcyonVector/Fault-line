@@ -2,7 +2,13 @@ import { useMemo } from 'react';
 import { MagBadge } from './MagBadge';
 import { BarChart, GrChart, StackBar } from './charts';
 import {
-  summarizeCatalog, histogram, globalCompleteness, bValue, cumulativeCounts, joulesToTonsTnt, formatTnt,
+  summarizeCatalog,
+  histogram,
+  globalCompleteness,
+  bValue,
+  cumulativeCounts,
+  joulesToTonsTnt,
+  formatTnt,
 } from '../seismology/stats';
 import { depthColor, PLATE_COLORS, PLATE_KIND_LABEL } from '../map/colors';
 import { formatRelativeTime } from '../lib/format';
@@ -17,8 +23,17 @@ interface Props {
 
 /** "10 km SSW of Volcano, Hawaii" -> "Hawaii"; "south of the Fiji Islands" -> "Fiji Islands". */
 export function regionOf(place: string): string {
-  const afterComma = place.includes(',') ? place.slice(place.lastIndexOf(',') + 1).trim() : place.trim();
-  return afterComma.replace(/^(north|south|east|west|central|northern|southern|eastern|western|near the|off the)(\s+(of|coast of))?\s+(the\s+)?/i, '').replace(/^the\s+/i, '') || place;
+  const afterComma = place.includes(',')
+    ? place.slice(place.lastIndexOf(',') + 1).trim()
+    : place.trim();
+  return (
+    afterComma
+      .replace(
+        /^(north|south|east|west|central|northern|southern|eastern|western|near the|off the)(\s+(of|coast of))?\s+(the\s+)?/i,
+        '',
+      )
+      .replace(/^the\s+/i, '') || place
+  );
 }
 
 export function OverviewPanel({ quakes, nowMs, rangeLabel, onSelect }: Props) {
@@ -46,7 +61,8 @@ export function OverviewPanel({ quakes, nowMs, rangeLabel, onSelect }: Props) {
     return [...counts.entries()].sort((a, b) => b[1].n - a[1].n).slice(0, 6);
   }, [quakes]);
 
-  if (s.count === 0) return <p className="empty">No events in this window with the current filters.</p>;
+  if (s.count === 0)
+    return <p className="empty">No events in this window with the current filters.</p>;
   const tnt = joulesToTonsTnt(s.totalJoules);
   const maxRegion = regions[0]?.[1].n ?? 1;
 
@@ -70,7 +86,9 @@ export function OverviewPanel({ quakes, nowMs, rangeLabel, onSelect }: Props) {
         </div>
         <div className="tile">
           <span className="tile-label">Tsunami flags</span>
-          <span className={`tile-value${s.tsunamiFlags ? ' tile-warn' : ''}`}>{s.tsunamiFlags}</span>
+          <span className={`tile-value${s.tsunamiFlags ? ' tile-warn' : ''}`}>
+            {s.tsunamiFlags}
+          </span>
           <span className="tile-sub">USGS flag, not a warning</span>
         </div>
       </div>
@@ -82,8 +100,8 @@ export function OverviewPanel({ quakes, nowMs, rangeLabel, onSelect }: Props) {
             <span className="eyebrow">Largest event</span>
             <span className="largest-place">{s.largest.place}</span>
             <span className="largest-sub">
-              {s.largest.time ? formatRelativeTime(s.largest.time, nowMs) : ''} · released {Math.round(s.largestShare * 100)}% of all
-              energy in this window
+              {s.largest.time ? formatRelativeTime(s.largest.time, nowMs) : ''} · released{' '}
+              {Math.round(s.largestShare * 100)}% of all energy in this window
             </span>
           </span>
         </button>
@@ -94,7 +112,12 @@ export function OverviewPanel({ quakes, nowMs, rangeLabel, onSelect }: Props) {
           <h3>Magnitude distribution</h3>
           {mc !== null && <span className="hint">Mc ≈ {mc.toFixed(1)}</span>}
         </header>
-        <BarChart bins={magBins} marker={mc} markerLabel="Mc" format={(bn) => `M${bn.from.toFixed(1)}-${bn.to.toFixed(1)}`} />
+        <BarChart
+          bins={magBins}
+          marker={mc}
+          markerLabel="Mc"
+          format={(bn) => `M${bn.from.toFixed(1)}-${bn.to.toFixed(1)}`}
+        />
       </section>
 
       <section className="card">
@@ -110,9 +133,10 @@ export function OverviewPanel({ quakes, nowMs, rangeLabel, onSelect }: Props) {
         </header>
         <GrChart points={gr} mc={mc} b={b?.b ?? null} />
         <p className="note">
-          {b ? `Each step up in magnitude is about ${(10 ** b.b).toFixed(0)}x rarer. ` : ''}Fit by maximum likelihood (Aki 1965) from Mc up.
-          Outside dense networks USGS only catches events reliably from about M4.5, so Mc never starts lower. Global catalogs usually land
-          near b = 1.
+          {b ? `Each step up in magnitude is about ${(10 ** b.b).toFixed(0)}x rarer. ` : ''}Fit by
+          maximum likelihood (Aki 1965) from Mc up. Outside dense networks USGS only catches events
+          reliably from about M4.5, so Mc never starts lower. Global catalogs usually land near b =
+          1.
         </p>
       </section>
 
@@ -135,7 +159,9 @@ export function OverviewPanel({ quakes, nowMs, rangeLabel, onSelect }: Props) {
           <span className="hint dim">nearest boundary within 400 km</span>
         </header>
         <StackBar
-          parts={(['subduction', 'convergent', 'transform', 'divergent', 'intraplate'] as const).map((k) => ({
+          parts={(
+            ['subduction', 'convergent', 'transform', 'divergent', 'intraplate'] as const
+          ).map((k) => ({
             label: PLATE_KIND_LABEL[k],
             value: s.plateKinds[k] ?? 0,
             color: k === 'intraplate' ? '#5b6574' : PLATE_COLORS[k],
@@ -151,7 +177,9 @@ export function OverviewPanel({ quakes, nowMs, rangeLabel, onSelect }: Props) {
           {regions.map(([name, r]) => (
             <li key={name}>
               <span className="region-name">{name}</span>
-              <span className="region-bar"><i style={{ width: `${(r.n / maxRegion) * 100}%` }} /></span>
+              <span className="region-bar">
+                <i style={{ width: `${(r.n / maxRegion) * 100}%` }} />
+              </span>
               <span className="region-n">{r.n}</span>
               <span className="region-max">max {r.max.toFixed(1)}</span>
             </li>

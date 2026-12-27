@@ -1,7 +1,15 @@
 import { describe, it, expect } from 'vitest';
 import {
-  magnitudeToJoules, joulesToTonsTnt, formatTnt, histogram, completenessMagnitude, globalCompleteness, bValue,
-  cumulativeCounts, depthBand, summarizeCatalog,
+  magnitudeToJoules,
+  joulesToTonsTnt,
+  formatTnt,
+  histogram,
+  completenessMagnitude,
+  globalCompleteness,
+  bValue,
+  cumulativeCounts,
+  depthBand,
+  summarizeCatalog,
 } from './stats';
 import type { Quake } from '../types';
 
@@ -74,10 +82,33 @@ describe('b-value and completeness', () => {
 });
 
 describe('summarizeCatalog', () => {
-  const base = { magType: null, place: '', updated: null, url: null, cdi: null, mmi: null, alert: null, status: null, sig: 0, net: null, type: 'earthquake', lon: 0, lat: 0, time: 0 } as const;
+  const base = {
+    magType: null,
+    place: '',
+    updated: null,
+    url: null,
+    cdi: null,
+    mmi: null,
+    alert: null,
+    status: null,
+    sig: 0,
+    net: null,
+    type: 'earthquake',
+    lon: 0,
+    lat: 0,
+    time: 0,
+  } as const;
   it('totals energy, depth bands and plate kinds', () => {
     const quakes: Quake[] = [
-      { ...base, id: 'a', mag: 6, depthKm: 10, felt: 10, tsunami: 1, plate: { kind: 'subduction' } as Quake['plate'] },
+      {
+        ...base,
+        id: 'a',
+        mag: 6,
+        depthKm: 10,
+        felt: 10,
+        tsunami: 1,
+        plate: { kind: 'subduction' } as Quake['plate'],
+      },
       { ...base, id: 'b', mag: 4, depthKm: 150, felt: null, tsunami: 0, plate: null },
       { ...base, id: 'c', mag: 3, depthKm: 500, felt: 2, tsunami: 0, plate: null },
     ];

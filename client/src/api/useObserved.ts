@@ -9,9 +9,17 @@ export function mayHaveObserved(q: Quake): boolean {
   return q.mmi !== null || (q.felt ?? 0) > 0;
 }
 
-export function useObserved(quake: Quake | null): { data: ObservedShaking | null; loading: boolean; error: string | null } {
+export function useObserved(quake: Quake | null): {
+  data: ObservedShaking | null;
+  loading: boolean;
+  error: string | null;
+} {
   const id = quake && mayHaveObserved(quake) ? quake.id : null;
-  const [state, setState] = useState<{ data: ObservedShaking | null; loading: boolean; error: string | null }>({ data: null, loading: false, error: null });
+  const [state, setState] = useState<{
+    data: ObservedShaking | null;
+    loading: boolean;
+    error: string | null;
+  }>({ data: null, loading: false, error: null });
 
   useEffect(() => {
     if (!id) {
@@ -31,7 +39,8 @@ export function useObserved(quake: Quake | null): { data: ObservedShaking | null
         if (!controller.signal.aborted) setState({ data, loading: false, error: null });
       })
       .catch((err) => {
-        if (!controller.signal.aborted) setState({ data: null, loading: false, error: err.message });
+        if (!controller.signal.aborted)
+          setState({ data: null, loading: false, error: err.message });
       });
     return () => controller.abort();
   }, [id]);

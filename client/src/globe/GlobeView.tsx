@@ -29,7 +29,13 @@ interface Props {
 }
 
 const CLASS_KIND: Record<string, PlateKind> = {
-  SUB: 'subduction', OCB: 'convergent', CCB: 'convergent', OSR: 'divergent', CRB: 'divergent', OTF: 'transform', CTF: 'transform',
+  SUB: 'subduction',
+  OCB: 'convergent',
+  CCB: 'convergent',
+  OSR: 'divergent',
+  CRB: 'divergent',
+  OTF: 'transform',
+  CTF: 'transform',
 };
 
 const HOME_DISTANCE = 3.75;
@@ -52,20 +58,25 @@ function segmentsGeometry(lines: [number, number][][], r: number): THREE.BufferG
 
 function landRings(): [number, number][][] {
   const topo = countries as unknown as Topology<{ land: GeometryCollection }>;
-  const land = feature(topo, topo.objects.land) as unknown as { features: { geometry: { type: string; coordinates: unknown } }[] };
+  const land = feature(topo, topo.objects.land) as unknown as {
+    features: { geometry: { type: string; coordinates: unknown } }[];
+  };
   const rings: [number, number][][] = [];
   for (const f of land.features) {
     const g = f.geometry;
     if (g.type === 'Polygon') rings.push(...(g.coordinates as [number, number][][]));
-    if (g.type === 'MultiPolygon') for (const poly of g.coordinates as [number, number][][][]) rings.push(...poly);
+    if (g.type === 'MultiPolygon')
+      for (const poly of g.coordinates as [number, number][][][]) rings.push(...poly);
   }
   return rings;
 }
 
 function graticule(): [number, number][][] {
   const lines: [number, number][][] = [];
-  for (let lon = -180; lon < 180; lon += 20) lines.push(Array.from({ length: 37 }, (_, i) => [lon, -90 + i * 5] as [number, number]));
-  for (let lat = -80; lat <= 80; lat += 20) lines.push(Array.from({ length: 73 }, (_, i) => [-180 + i * 5, lat] as [number, number]));
+  for (let lon = -180; lon < 180; lon += 20)
+    lines.push(Array.from({ length: 37 }, (_, i) => [lon, -90 + i * 5] as [number, number]));
+  for (let lat = -80; lat <= 80; lat += 20)
+    lines.push(Array.from({ length: 73 }, (_, i) => [-180 + i * 5, lat] as [number, number]));
   return lines;
 }
 
@@ -86,7 +97,19 @@ interface Scene {
   dispose: () => void;
 }
 
-export default function GlobeView({ quakes, selected, focusNonce, viewRequest, onSelect, colorMode, clockMs, rangeSpanMs, showPlates, location, insets }: Props) {
+export default function GlobeView({
+  quakes,
+  selected,
+  focusNonce,
+  viewRequest,
+  onSelect,
+  colorMode,
+  clockMs,
+  rangeSpanMs,
+  showPlates,
+  location,
+  insets,
+}: Props) {
   const hostRef = useRef<HTMLDivElement>(null);
   const sceneRef = useRef<Scene | null>(null);
   const pickRef = useRef<{ q: Quake; pos: THREE.Vector3 }[]>([]);
@@ -135,13 +158,26 @@ export default function GlobeView({ quakes, selected, focusNonce, viewRequest, o
     // Translucent shell so events inside the Earth stay visible through it.
     const shell = new THREE.Mesh(
       new THREE.SphereGeometry(1, 96, 64),
-      new THREE.MeshBasicMaterial({ color: 0x111a24, transparent: true, opacity: 0.62, depthWrite: false }),
+      new THREE.MeshBasicMaterial({
+        color: 0x111a24,
+        transparent: true,
+        opacity: 0.62,
+        depthWrite: false,
+      }),
     );
     shell.renderOrder = 2;
     scene.add(shell);
 
     // Faint core and a soft atmosphere rim for depth cues.
-    const core = new THREE.Mesh(new THREE.SphereGeometry(0.546, 48, 32), new THREE.MeshBasicMaterial({ color: 0x1b1410, transparent: true, opacity: 0.35, depthWrite: false }));
+    const core = new THREE.Mesh(
+      new THREE.SphereGeometry(0.546, 48, 32),
+      new THREE.MeshBasicMaterial({
+        color: 0x1b1410,
+        transparent: true,
+        opacity: 0.35,
+        depthWrite: false,
+      }),
+    );
     scene.add(core);
     const atmosphere = new THREE.Mesh(
       new THREE.SphereGeometry(1.06, 64, 48),
@@ -159,15 +195,38 @@ export default function GlobeView({ quakes, selected, focusNonce, viewRequest, o
     );
     scene.add(atmosphere);
 
-    const grat = new THREE.LineSegments(segmentsGeometry(graticule(), 1.0005), new THREE.LineBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.05 }));
-    const coast = new THREE.LineSegments(segmentsGeometry(landRings(), 1.001), new THREE.LineBasicMaterial({ color: 0x5c6b7d, transparent: true, opacity: 0.85 }));
+    const grat = new THREE.LineSegments(
+      segmentsGeometry(graticule(), 1.0005),
+      new THREE.LineBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.05 }),
+    );
+    const coast = new THREE.LineSegments(
+      segmentsGeometry(landRings(), 1.001),
+      new THREE.LineBasicMaterial({ color: 0x5c6b7d, transparent: true, opacity: 0.85 }),
+    );
     scene.add(grat, coast);
 
     const plates = new THREE.Group();
-    const byKind: Record<PlateKind, [number, number][][]> = { subduction: [], convergent: [], divergent: [], transform: [] };
-    for (const [cls, lines] of Object.entries(plateLines as unknown as Record<string, [number, number][][]>)) byKind[CLASS_KIND[cls]].push(...lines);
+    const byKind: Record<PlateKind, [number, number][][]> = {
+      subduction: [],
+      convergent: [],
+      divergent: [],
+      transform: [],
+    };
+    for (const [cls, lines] of Object.entries(
+      plateLines as unknown as Record<string, [number, number][][]>,
+    ))
+      byKind[CLASS_KIND[cls]].push(...lines);
     for (const kind of Object.keys(byKind) as PlateKind[]) {
-      plates.add(new THREE.LineSegments(segmentsGeometry(byKind[kind], 1.002), new THREE.LineBasicMaterial({ color: PLATE_COLORS[kind], transparent: true, opacity: 0.6 })));
+      plates.add(
+        new THREE.LineSegments(
+          segmentsGeometry(byKind[kind], 1.002),
+          new THREE.LineBasicMaterial({
+            color: PLATE_COLORS[kind],
+            transparent: true,
+            opacity: 0.6,
+          }),
+        ),
+      );
     }
     scene.add(plates);
 
@@ -177,7 +236,8 @@ export default function GlobeView({ quakes, selected, focusNonce, viewRequest, o
     // Instance matrices are rebuilt when the zoom level changes enough to matter.
     let lastScale = zoomScale(camera.position.length());
     const rescale = () => {
-      const mesh = quakeGroup.children.find((c) => (c as THREE.InstancedMesh).isInstancedMesh) as THREE.InstancedMesh | undefined;
+      const mesh = quakeGroup.children.find((c) => (c as THREE.InstancedMesh).isInstancedMesh) as
+        THREE.InstancedMesh | undefined;
       if (!mesh) return;
       const k = zoomScale(camera.position.length());
       const m4 = new THREE.Matrix4();
@@ -194,12 +254,24 @@ export default function GlobeView({ quakes, selected, focusNonce, viewRequest, o
       if (Math.abs(zoomScale(camera.position.length()) / lastScale - 1) > 0.08) rescale();
     });
 
-    const marker = new THREE.Mesh(new THREE.RingGeometry(0.9, 1, 48), new THREE.MeshBasicMaterial({ color: 0xffffff, side: THREE.DoubleSide, transparent: true, opacity: 0.95, depthTest: false }));
+    const marker = new THREE.Mesh(
+      new THREE.RingGeometry(0.9, 1, 48),
+      new THREE.MeshBasicMaterial({
+        color: 0xffffff,
+        side: THREE.DoubleSide,
+        transparent: true,
+        opacity: 0.95,
+        depthTest: false,
+      }),
+    );
     marker.visible = false;
     marker.renderOrder = 10;
     scene.add(marker);
 
-    const you = new THREE.Mesh(new THREE.SphereGeometry(0.009, 16, 12), new THREE.MeshBasicMaterial({ color: 0x3ddcd3 }));
+    const you = new THREE.Mesh(
+      new THREE.SphereGeometry(0.009, 16, 12),
+      new THREE.MeshBasicMaterial({ color: 0x3ddcd3 }),
+    );
     you.visible = false;
     scene.add(you);
 
@@ -223,7 +295,10 @@ export default function GlobeView({ quakes, selected, focusNonce, viewRequest, o
       if (fly) {
         const k = Math.min(1, (t - fly.t0) / 900);
         const e = 1 - Math.pow(1 - k, 3);
-        camera.position.copy(fly.from).lerp(fly.to, e).setLength(fly.from.length() + (fly.to.length() - fly.from.length()) * e);
+        camera.position
+          .copy(fly.from)
+          .lerp(fly.to, e)
+          .setLength(fly.from.length() + (fly.to.length() - fly.from.length()) * e);
         if (k >= 1) flyRef.current = null;
       }
       if (fly) dirty = true;
@@ -237,7 +312,16 @@ export default function GlobeView({ quakes, selected, focusNonce, viewRequest, o
     raf = requestAnimationFrame(tick);
 
     sceneRef.current = {
-      renderer, scene, camera, controls, plates, quakeGroup, rescale, invalidate, marker, you,
+      renderer,
+      scene,
+      camera,
+      controls,
+      plates,
+      quakeGroup,
+      rescale,
+      invalidate,
+      marker,
+      you,
       dispose: () => {
         cancelAnimationFrame(raf);
         ro.disconnect();
@@ -268,7 +352,14 @@ export default function GlobeView({ quakes, selected, focusNonce, viewRequest, o
       const w = host.clientWidth;
       const h = host.clientHeight;
       if (!w || !h) return;
-      s.camera.setViewOffset(w, h, (insets.right - insets.left) / 2, (insets.bottom - insets.top) / 2, w, h);
+      s.camera.setViewOffset(
+        w,
+        h,
+        (insets.right - insets.left) / 2,
+        (insets.bottom - insets.top) / 2,
+        w,
+        h,
+      );
       s.invalidate();
     };
     apply();
@@ -293,7 +384,11 @@ export default function GlobeView({ quakes, selected, focusNonce, viewRequest, o
       return;
     }
 
-    const mesh = new THREE.InstancedMesh(new THREE.SphereGeometry(1, 12, 8), new THREE.MeshBasicMaterial({ toneMapped: false }), quakes.length);
+    const mesh = new THREE.InstancedMesh(
+      new THREE.SphereGeometry(1, 12, 8),
+      new THREE.MeshBasicMaterial({ toneMapped: false }),
+      quakes.length,
+    );
     const stalkPts: number[] = [];
     const stalkCols: number[] = [];
     const m4 = new THREE.Matrix4();
@@ -323,7 +418,12 @@ export default function GlobeView({ quakes, selected, focusNonce, viewRequest, o
       const g = new THREE.BufferGeometry();
       g.setAttribute('position', new THREE.Float32BufferAttribute(stalkPts, 3));
       g.setAttribute('color', new THREE.Float32BufferAttribute(stalkCols, 3));
-      s.quakeGroup.add(new THREE.LineSegments(g, new THREE.LineBasicMaterial({ vertexColors: true, transparent: true, opacity: 0.28 })));
+      s.quakeGroup.add(
+        new THREE.LineSegments(
+          g,
+          new THREE.LineBasicMaterial({ vertexColors: true, transparent: true, opacity: 0.28 }),
+        ),
+      );
     }
     pickRef.current = picks;
     s.rescale();
@@ -350,8 +450,12 @@ export default function GlobeView({ quakes, selected, focusNonce, viewRequest, o
     if (!s) return;
     s.marker.visible = !!selected;
     if (selected) {
-      const size = (markerSize(selected.mag) * 1.9 + 0.006) * zoomScale(Math.min(s.camera.position.length(), 2.4));
-      s.marker.position.set(...lonLatToXYZ(selected.lon, selected.lat, depthRadius(selected.depthKm)));
+      const size =
+        (markerSize(selected.mag) * 1.9 + 0.006) *
+        zoomScale(Math.min(s.camera.position.length(), 2.4));
+      s.marker.position.set(
+        ...lonLatToXYZ(selected.lon, selected.lat, depthRadius(selected.depthKm)),
+      );
       s.marker.scale.setScalar(size);
     }
     s.invalidate();
@@ -363,7 +467,11 @@ export default function GlobeView({ quakes, selected, focusNonce, viewRequest, o
     if (!s || !selected || !focusNonce) return;
     s.controls.autoRotate = false;
     const dist = Math.min(s.camera.position.length(), 2.4);
-    flyRef.current = { from: s.camera.position.clone(), to: new THREE.Vector3(...lonLatToXYZ(selected.lon, selected.lat, dist)), t0: performance.now() };
+    flyRef.current = {
+      from: s.camera.position.clone(),
+      to: new THREE.Vector3(...lonLatToXYZ(selected.lon, selected.lat, dist)),
+      t0: performance.now(),
+    };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [focusNonce]);
 
@@ -373,7 +481,9 @@ export default function GlobeView({ quakes, selected, focusNonce, viewRequest, o
     s.controls.autoRotate = false;
     const a = viewRequest.area;
     const to = a
-      ? new THREE.Vector3(...lonLatToXYZ(a.lon, a.lat, Math.min(HOME_DISTANCE, 1.35 + a.radiusKm / 1500)))
+      ? new THREE.Vector3(
+          ...lonLatToXYZ(a.lon, a.lat, Math.min(HOME_DISTANCE, 1.35 + a.radiusKm / 1500)),
+        )
       : s.camera.position.clone().setLength(HOME_DISTANCE);
     flyRef.current = { from: s.camera.position.clone(), to, t0: performance.now() };
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -406,7 +516,10 @@ export default function GlobeView({ quakes, selected, focusNonce, viewRequest, o
   const zoom = (factor: number) => {
     const s = sceneRef.current;
     if (!s) return;
-    const len = Math.min(s.controls.maxDistance, Math.max(s.controls.minDistance, s.camera.position.length() * factor));
+    const len = Math.min(
+      s.controls.maxDistance,
+      Math.max(s.controls.minDistance, s.camera.position.length() * factor),
+    );
     s.camera.position.setLength(len);
     s.invalidate();
   };
@@ -414,7 +527,10 @@ export default function GlobeView({ quakes, selected, focusNonce, viewRequest, o
   if (failed) {
     return (
       <div className="globe globe-failed">
-        <p>3D needs WebGL, which this browser or device doesn't provide. The 2D map has everything else.</p>
+        <p>
+          3D needs WebGL, which this browser or device doesn't provide. The 2D map has everything
+          else.
+        </p>
       </div>
     );
   }
@@ -444,19 +560,31 @@ export default function GlobeView({ quakes, selected, focusNonce, viewRequest, o
         <div className="map-tip" style={{ left: hover.x, top: hover.y }}>
           <strong>M{hover.q.mag.toFixed(1)}</strong> {hover.q.place}
           <span>
-            {hover.q.time ? formatRelativeTime(hover.q.time, Date.now()) : ''} · {Math.round(hover.q.depthKm)} km deep
+            {hover.q.time ? formatRelativeTime(hover.q.time, Date.now()) : ''} ·{' '}
+            {Math.round(hover.q.depthKm)} km deep
           </span>
         </div>
       )}
-      <div className="globe-note" style={{ left: insets.left + 190, top: insets.top + 21 }}>Event depths drawn {DEPTH_EXAGGERATION}× true scale · inner sphere: Earth's core, to scale</div>
+      <div className="globe-note" style={{ left: insets.left + 190, top: insets.top + 21 }}>
+        Event depths drawn {DEPTH_EXAGGERATION}× true scale · inner sphere: Earth's core, to scale
+      </div>
       <div className="map-zoom" style={{ right: insets.right + 14, bottom: insets.bottom + 14 }}>
-        <button type="button" onClick={() => zoom(1 / 1.25)} aria-label="Zoom in">+</button>
-        <button type="button" onClick={() => zoom(1.25)} aria-label="Zoom out">−</button>
+        <button type="button" onClick={() => zoom(1 / 1.25)} aria-label="Zoom in">
+          +
+        </button>
+        <button type="button" onClick={() => zoom(1.25)} aria-label="Zoom out">
+          −
+        </button>
         <button
           type="button"
           onClick={() => {
             const s = sceneRef.current;
-            if (s) flyRef.current = { from: s.camera.position.clone(), to: s.camera.position.clone().setLength(HOME_DISTANCE), t0: performance.now() };
+            if (s)
+              flyRef.current = {
+                from: s.camera.position.clone(),
+                to: s.camera.position.clone().setLength(HOME_DISTANCE),
+                t0: performance.now(),
+              };
           }}
           aria-label="Reset view"
           title="Reset view"

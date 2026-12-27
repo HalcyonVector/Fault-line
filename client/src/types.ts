@@ -65,11 +65,20 @@ export interface AlertSettings {
 /** USGS ShakeMap contours and "Did You Feel It?" cells for one event. */
 export interface ObservedShaking {
   eventId: string;
-  shakemap: { maxMmi: number | null; contours: { mmi: number; lines: [number, number][][] }[]; url: string | null } | null;
+  shakemap: {
+    maxMmi: number | null;
+    contours: { mmi: number; lines: [number, number][][] }[];
+    url: string | null;
+  } | null;
   dyfi: {
     maxCdi: number | null;
     responses: number | null;
-    cells: { cdi: number; responses: number; distanceKm: number | null; ring: [number, number][] }[];
+    cells: {
+      cdi: number;
+      responses: number;
+      distanceKm: number | null;
+      ring: [number, number][];
+    }[];
     url: string | null;
   } | null;
 }

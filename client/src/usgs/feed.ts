@@ -25,7 +25,8 @@ const num = (v: unknown) => (typeof v === 'number' && Number.isFinite(v) ? v : n
 export function normalizeFeature(feature: any): Omit<Quake, 'plate'> | null {
   const [lon, lat, depth] = feature?.geometry?.coordinates ?? [];
   const p = feature?.properties ?? {};
-  if (num(lon) === null || num(lat) === null || Math.abs(lat) > 90 || Math.abs(lon) > 180) return null;
+  if (num(lon) === null || num(lat) === null || Math.abs(lat) > 90 || Math.abs(lon) > 180)
+    return null;
   return {
     id: String(feature.id),
     mag: num(p.mag) ?? 0,
@@ -52,23 +53,35 @@ export function normalizeFeature(feature: any): Omit<Quake, 'plate'> | null {
 /** Normalizes a USGS GeoJSON response, drops invalid events and attaches each one's plate context. */
 export async function toQuakes(data: any): Promise<Quake[]> {
   const { classifyPoint } = await plates;
-  return (data?.features ?? []).map(normalizeFeature).filter(Boolean).map((q: Omit<Quake, 'plate'>) => {
-    const key = `${q.lon},${q.lat}`;
-    let plate = plateMemo.get(key);
-    if (plate === undefined) {
-      plate = classifyPoint(q.lon, q.lat);
-      plateMemo.set(key, plate);
-    }
-    return { ...q, plate };
-  });
+  return (data?.features ?? [])
+    .map(normalizeFeature)
+    .filter(Boolean)
+    .map((q: Omit<Quake, 'plate'>) => {
+      const key = `${q.lon},${q.lat}`;
+      let plate = plateMemo.get(key);
+      if (plate === undefined) {
+        plate = classifyPoint(q.lon, q.lat);
+        plateMemo.set(key, plate);
+      }
+      return { ...q, plate };
+    });
 }
 
 /** Throws only when USGS fails and there is no earlier copy of this window to fall back on. */
-export async function fetchQuakes(range: FeedRange, signal?: AbortSignal): Promise<QuakeFeedResponse> {
+export async function fetchQuakes(
+  range: FeedRange,
+  signal?: AbortSignal,
+): Promise<QuakeFeedResponse> {
   try {
     const data = await getJson(`${BASE_URL}/${FEEDS[range]}.geojson`, 15_000, signal);
     const quakes = (await toQuakes(data)).sort((a, b) => (b.time ?? 0) - (a.time ?? 0));
-    const payload = { range, feed: FEEDS[range], quakes, generatedAt: num(data?.metadata?.generated), stale: false };
+    const payload = {
+      range,
+      feed: FEEDS[range],
+      quakes,
+      generatedAt: num(data?.metadata?.generated),
+      stale: false,
+    };
     lastGood.set(range, payload);
     return payload;
   } catch (err) {

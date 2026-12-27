@@ -29,9 +29,14 @@ export function parseShakeMapContours(geojson: any): { mmi: number; lines: Point
     const mmi = Number(f?.properties?.value);
     const g = f?.geometry;
     if (!Number.isFinite(mmi) || !g) continue;
-    const lines: any[][] = g.type === 'LineString' ? [g.coordinates] : g.type === 'MultiLineString' ? g.coordinates : [];
+    const lines: any[][] =
+      g.type === 'LineString' ? [g.coordinates] : g.type === 'MultiLineString' ? g.coordinates : [];
     const clean = lines
-      .map((l) => l.filter((p) => Number.isFinite(p?.[0]) && Number.isFinite(p?.[1])).map(([x, y]): Point => [round(x), round(y)]))
+      .map((l) =>
+        l
+          .filter((p) => Number.isFinite(p?.[0]) && Number.isFinite(p?.[1]))
+          .map(([x, y]): Point => [round(x), round(y)]),
+      )
       .filter((l) => l.length > 1);
     if (clean.length) out.push({ mmi, lines: clean });
   }
@@ -39,7 +44,9 @@ export function parseShakeMapContours(geojson: any): { mmi: number; lines: Point
 }
 
 /** DYFI aggregated cells. */
-export function parseDyfiCells(geojson: any): { cdi: number; responses: number; distanceKm: number | null; ring: Point[] }[] {
+export function parseDyfiCells(
+  geojson: any,
+): { cdi: number; responses: number; distanceKm: number | null; ring: Point[] }[] {
   const out = [];
   for (const f of geojson?.features ?? []) {
     const p = f?.properties ?? {};
@@ -58,13 +65,22 @@ export function parseDyfiCells(geojson: any): { cdi: number; responses: number; 
 }
 
 /** Observed shaking for one event: ShakeMap contours and DYFI cells when USGS has produced them, null for each when it hasn't. */
-export async function fetchObserved(eventId: string, signal?: AbortSignal): Promise<ObservedShaking> {
-  const detail = await getJson(`${FDSN_URL}/query?eventid=${encodeURIComponent(eventId)}&format=geojson`, 12_000, signal);
+export async function fetchObserved(
+  eventId: string,
+  signal?: AbortSignal,
+): Promise<ObservedShaking> {
+  const detail = await getJson(
+    `${FDSN_URL}/query?eventid=${encodeURIComponent(eventId)}&format=geojson`,
+    12_000,
+    signal,
+  );
   const products = detail?.properties?.products;
   const sm = products?.shakemap?.[0];
   const dy = products?.dyfi?.[0];
   const smUrl = safeProductUrl(sm?.contents?.['download/cont_mmi.json']?.url);
-  const dyUrl = safeProductUrl((dy?.contents?.['dyfi_geo_10km.geojson'] ?? dy?.contents?.['dyfi_geo_1km.geojson'])?.url);
+  const dyUrl = safeProductUrl(
+    (dy?.contents?.['dyfi_geo_10km.geojson'] ?? dy?.contents?.['dyfi_geo_1km.geojson'])?.url,
+  );
 
   const [smJson, dyJson] = await Promise.all([
     smUrl ? getJson(smUrl, 12_000, signal).catch(() => null) : null,
@@ -74,10 +90,19 @@ export async function fetchObserved(eventId: string, signal?: AbortSignal): Prom
   return {
     eventId,
     shakemap: smJson
-      ? { maxMmi: num(sm.properties?.maxmmi), contours: parseShakeMapContours(smJson), url: page ? `${page}/shakemap` : null }
+      ? {
+          maxMmi: num(sm.properties?.maxmmi),
+          contours: parseShakeMapContours(smJson),
+          url: page ? `${page}/shakemap` : null,
+        }
       : null,
     dyfi: dyJson
-      ? { maxCdi: num(dy.properties?.maxmmi), responses: num(dy.properties?.numResp ?? dy.properties?.['num-responses']), cells: parseDyfiCells(dyJson), url: page ? `${page}/dyfi` : null }
+      ? {
+          maxCdi: num(dy.properties?.maxmmi),
+          responses: num(dy.properties?.numResp ?? dy.properties?.['num-responses']),
+          cells: parseDyfiCells(dyJson),
+          url: page ? `${page}/dyfi` : null,
+        }
       : null,
   };
 }
@@ -86,14 +111,16 @@ export async function fetchObserved(eventId: string, signal?: AbortSignal): Prom
 export function buildArchiveQuery(q: URLSearchParams): URLSearchParams {
   const date = (name: string) => {
     const v = q.get(name) ?? '';
-    if (!/^\d{4}-\d{2}-\d{2}$/.test(v) || Number.isNaN(Date.parse(v))) throw new Error(`${name} must be YYYY-MM-DD`);
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(v) || Number.isNaN(Date.parse(v)))
+      throw new Error(`${name} must be YYYY-MM-DD`);
     return v;
   };
   const number = (name: string, lo: number, hi: number) => {
     const v = q.get(name);
     if (!v) return undefined;
     const n = Number(v);
-    if (!Number.isFinite(n) || n < lo || n > hi) throw new Error(`${name} must be between ${lo} and ${hi}`);
+    if (!Number.isFinite(n) || n < lo || n > hi)
+      throw new Error(`${name} must be between ${lo} and ${hi}`);
     return n;
   };
 
@@ -102,7 +129,12 @@ export function buildArchiveQuery(q: URLSearchParams): URLSearchParams {
   if (Date.parse(end) < Date.parse(start)) throw new Error('end must be after start');
   if (Date.parse(start) < Date.parse('1900-01-01')) throw new Error('start must be 1900 or later');
 
-  const params = new URLSearchParams({ format: 'geojson', starttime: start, endtime: `${end}T23:59:59`, eventtype: 'earthquake' });
+  const params = new URLSearchParams({
+    format: 'geojson',
+    starttime: start,
+    endtime: `${end}T23:59:59`,
+    eventtype: 'earthquake',
+  });
   const minmag = number('minmag', 0, 10);
   const lat = number('lat', -90, 90);
   const lon = number('lon', -180, 180);
@@ -110,7 +142,10 @@ export function buildArchiveQuery(q: URLSearchParams): URLSearchParams {
   const limit = number('limit', 1, 2000) ?? 500;
 
   if (minmag !== undefined) params.set('minmagnitude', String(minmag));
-  if ((lat === undefined) !== (lon === undefined) || (lat !== undefined && radiusKm === undefined)) {
+  if (
+    (lat === undefined) !== (lon === undefined) ||
+    (lat !== undefined && radiusKm === undefined)
+  ) {
     throw new Error('lat, lon and radiusKm go together');
   }
   if (lat !== undefined) {
@@ -126,7 +161,10 @@ export function buildArchiveQuery(q: URLSearchParams): URLSearchParams {
 // The past rarely changes, so a repeated search in one visit is not sent again.
 const searches = new Map<string, { quakes: Quake[]; truncated: boolean }>();
 
-export async function searchArchive(query: URLSearchParams, signal?: AbortSignal): Promise<{ quakes: Quake[]; truncated: boolean }> {
+export async function searchArchive(
+  query: URLSearchParams,
+  signal?: AbortSignal,
+): Promise<{ quakes: Quake[]; truncated: boolean }> {
   const params = buildArchiveQuery(query);
   const key = params.toString();
   const hit = searches.get(key);
@@ -136,7 +174,10 @@ export async function searchArchive(query: URLSearchParams, signal?: AbortSignal
     data = await getJson(`${FDSN_URL}/query?${params}`, 25_000, signal);
   } catch (err) {
     // FDSN answers 400 for queries it refuses, e.g. more than 20,000 matches before the limit.
-    if (err instanceof UsgsError && err.status === 400) throw new Error('USGS rejected that search. Try a narrower date range or a higher magnitude.');
+    if (err instanceof UsgsError && err.status === 400)
+      throw new Error(
+        'USGS rejected that search. Try a narrower date range or a higher magnitude.',
+      );
     throw err;
   }
   const quakes = await toQuakes(data);

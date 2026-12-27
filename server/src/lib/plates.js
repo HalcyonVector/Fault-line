@@ -7,14 +7,58 @@ import { pointToSegmentKm } from './geo.js';
 const data = JSON.parse(readFileSync(new URL('../data/plateSteps.json', import.meta.url), 'utf8'));
 
 export const PLATE_NAMES = {
-  AF: 'Africa', AM: 'Amur', AN: 'Antarctica', AP: 'Altiplano', AR: 'Arabia', AS: 'Aegean Sea', AT: 'Anatolia',
-  AU: 'Australia', BH: "Bird's Head", BR: 'Balmoral Reef', BS: 'Banda Sea', BU: 'Burma', CA: 'Caribbean',
-  CL: 'Caroline', CO: 'Cocos', CR: 'Conway Reef', EA: 'Easter', EU: 'Eurasia', FT: 'Futuna', GP: 'Galapagos',
-  IN: 'India', JF: 'Juan de Fuca', JZ: 'Juan Fernandez', KE: 'Kermadec', MA: 'Mariana', MN: 'Manus', MO: 'Maoke',
-  MS: 'Molucca Sea', NA: 'North America', NB: 'North Bismarck', ND: 'North Andes', NH: 'New Hebrides',
-  NI: "Niuafo'ou", NZ: 'Nazca', OK: 'Okhotsk', ON: 'Okinawa', PA: 'Pacific', PM: 'Panama', PS: 'Philippine Sea',
-  RI: 'Rivera', SA: 'South America', SB: 'South Bismarck', SC: 'Scotia', SL: 'Shetland', SO: 'Somalia',
-  SS: 'Solomon Sea', SU: 'Sunda', SW: 'Sandwich', TI: 'Timor', TO: 'Tonga', WL: 'Woodlark', YA: 'Yangtze',
+  AF: 'Africa',
+  AM: 'Amur',
+  AN: 'Antarctica',
+  AP: 'Altiplano',
+  AR: 'Arabia',
+  AS: 'Aegean Sea',
+  AT: 'Anatolia',
+  AU: 'Australia',
+  BH: "Bird's Head",
+  BR: 'Balmoral Reef',
+  BS: 'Banda Sea',
+  BU: 'Burma',
+  CA: 'Caribbean',
+  CL: 'Caroline',
+  CO: 'Cocos',
+  CR: 'Conway Reef',
+  EA: 'Easter',
+  EU: 'Eurasia',
+  FT: 'Futuna',
+  GP: 'Galapagos',
+  IN: 'India',
+  JF: 'Juan de Fuca',
+  JZ: 'Juan Fernandez',
+  KE: 'Kermadec',
+  MA: 'Mariana',
+  MN: 'Manus',
+  MO: 'Maoke',
+  MS: 'Molucca Sea',
+  NA: 'North America',
+  NB: 'North Bismarck',
+  ND: 'North Andes',
+  NH: 'New Hebrides',
+  NI: "Niuafo'ou",
+  NZ: 'Nazca',
+  OK: 'Okhotsk',
+  ON: 'Okinawa',
+  PA: 'Pacific',
+  PM: 'Panama',
+  PS: 'Philippine Sea',
+  RI: 'Rivera',
+  SA: 'South America',
+  SB: 'South Bismarck',
+  SC: 'Scotia',
+  SL: 'Shetland',
+  SO: 'Somalia',
+  SS: 'Solomon Sea',
+  SU: 'Sunda',
+  SW: 'Sandwich',
+  TI: 'Timor',
+  TO: 'Tonga',
+  WL: 'Woodlark',
+  YA: 'Yangtze',
 };
 
 export const BOUNDARY_CLASSES = {
@@ -35,7 +79,7 @@ const COLS = 360 / CELL_DEG;
 const ROWS = 180 / CELL_DEG;
 
 const cellOf = (lon, lat) => {
-  const c = Math.floor((((lon + 180) % 360) + 360) % 360 / CELL_DEG) % COLS;
+  const c = Math.floor(((((lon + 180) % 360) + 360) % 360) / CELL_DEG) % COLS;
   const r = Math.min(ROWS - 1, Math.max(0, Math.floor((lat + 90) / CELL_DEG)));
   return [c, r];
 };
@@ -90,7 +134,10 @@ export function classifyPoint(lon, lat, maxKm = MAX_BOUNDARY_DISTANCE_KM) {
   const seen = new Set();
   let best = null;
   // Longitude cells shrink toward the poles, so widen the column search there.
-  const colReach = Math.min(COLS / 2, Math.ceil(reachDeg / Math.max(0.1, Math.cos((lat * Math.PI) / 180))));
+  const colReach = Math.min(
+    COLS / 2,
+    Math.ceil(reachDeg / Math.max(0.1, Math.cos((lat * Math.PI) / 180))),
+  );
   for (let dr = -reachDeg; dr <= reachDeg; dr++) {
     const r = r0 + dr;
     if (r < 0 || r >= ROWS) continue;

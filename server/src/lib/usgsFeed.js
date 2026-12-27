@@ -11,7 +11,9 @@ export const RANGES = {
 };
 export const DEFAULT_RANGE = 'day';
 
-const BASE_URL = (process.env.USGS_BASE_URL ?? 'https://earthquake.usgs.gov/earthquakes/feed/v1.0/summary').replace(/\/$/, '');
+const BASE_URL = (
+  process.env.USGS_BASE_URL ?? 'https://earthquake.usgs.gov/earthquakes/feed/v1.0/summary'
+).replace(/\/$/, '');
 
 // Per-range cache. Entries are kept after they expire so a failed refresh can
 // fall back to the last good payload (flagged `stale`) instead of a hard error.
@@ -24,7 +26,8 @@ const num = (v) => (typeof v === 'number' && Number.isFinite(v) ? v : null);
 export function normalizeFeature(feature) {
   const [lon, lat, depth] = feature?.geometry?.coordinates ?? [];
   const p = feature?.properties ?? {};
-  if (num(lon) === null || num(lat) === null || Math.abs(lat) > 90 || Math.abs(lon) > 180) return null;
+  if (num(lon) === null || num(lat) === null || Math.abs(lat) > 90 || Math.abs(lon) > 180)
+    return null;
   return {
     id: String(feature.id),
     mag: num(p.mag) ?? 0,
@@ -69,7 +72,9 @@ export async function fetchQuakes(range = DEFAULT_RANGE) {
   if (hit && hit.expires > Date.now()) return { ...hit.payload, cached: true, stale: false };
 
   try {
-    const response = await fetch(`${BASE_URL}/${cfg.feed}.geojson`, { signal: AbortSignal.timeout(10_000) });
+    const response = await fetch(`${BASE_URL}/${cfg.feed}.geojson`, {
+      signal: AbortSignal.timeout(10_000),
+    });
     if (!response.ok) throw new Error(`USGS responded ${response.status}`);
     const data = await response.json();
     const quakes = (data.features ?? [])

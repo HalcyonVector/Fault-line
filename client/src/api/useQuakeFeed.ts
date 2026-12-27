@@ -2,7 +2,12 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import type { FeedRange, QuakeFeedResponse } from '../types';
 import { fetchQuakes } from '../usgs/feed';
 
-const POLL_MS: Record<FeedRange, number> = { hour: 30_000, day: 60_000, week: 90_000, month: 300_000 };
+const POLL_MS: Record<FeedRange, number> = {
+  hour: 30_000,
+  day: 60_000,
+  week: 90_000,
+  month: 300_000,
+};
 
 export interface FeedState {
   data: QuakeFeedResponse | null;

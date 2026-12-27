@@ -11,7 +11,12 @@ describe('globe math', () => {
     expect(east[2]).toBeCloseTo(0);
   });
   it('round-trips lon/lat', () => {
-    for (const [lon, lat] of [[139.7, 35.7], [-72.5, -36], [179, -18], [0, 0]]) {
+    for (const [lon, lat] of [
+      [139.7, 35.7],
+      [-72.5, -36],
+      [179, -18],
+      [0, 0],
+    ]) {
       const [x, y, z] = lonLatToXYZ(lon, lat, 0.8);
       const [lo, la] = xyzToLonLat(x, y, z);
       expect(lo).toBeCloseTo(lon, 6);

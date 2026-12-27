@@ -9,10 +9,16 @@ describe('archive presets', () => {
     expect(q).toMatchObject({ start: '1900-01-01', end: '2026-11-01', minMag: 8, near: null });
   });
   it('the past-year preset starts exactly a year back', () => {
-    expect(ARCHIVE_PRESETS.find((p) => p.id === 'year')!.build(today, null).start).toBe('2025-11-01');
+    expect(ARCHIVE_PRESETS.find((p) => p.id === 'year')!.build(today, null).start).toBe(
+      '2025-11-01',
+    );
   });
   it('the near-you preset centres on the location', () => {
-    const q = ARCHIVE_PRESETS.find((p) => p.id === 'near')!.build(today, { lat: 35.6895, lon: 139.6917, label: 'Tokyo' });
+    const q = ARCHIVE_PRESETS.find((p) => p.id === 'near')!.build(today, {
+      lat: 35.6895,
+      lon: 139.6917,
+      label: 'Tokyo',
+    });
     expect(q.near).toMatchObject({ label: 'Tokyo', radiusKm: 300 });
     const p = archiveParams(q);
     expect(p.get('lat')).toBe('35.690');
@@ -21,10 +27,23 @@ describe('archive presets', () => {
 });
 
 describe('archive helpers', () => {
-  const q = { start: '2000-01-01', end: '2000-12-31', minMag: 7, near: null, orderBy: 'time' as const, limit: 100 };
+  const q = {
+    start: '2000-01-01',
+    end: '2000-12-31',
+    minMag: 7,
+    near: null,
+    orderBy: 'time' as const,
+    limit: 100,
+  };
   it('serialises without a location', () => {
     const p = archiveParams(q);
-    expect(Object.fromEntries(p)).toEqual({ start: '2000-01-01', end: '2000-12-31', minmag: '7', orderby: 'time', limit: '100' });
+    expect(Object.fromEntries(p)).toEqual({
+      start: '2000-01-01',
+      end: '2000-12-31',
+      minmag: '7',
+      orderby: 'time',
+      limit: '100',
+    });
   });
   it('spans whole days', () => {
     const { startMs, endMs } = archiveSpan(q);
@@ -32,6 +51,12 @@ describe('archive helpers', () => {
   });
   it('describes itself', () => {
     expect(describeArchive(q)).toBe('M7+ · 2000 · worldwide');
-    expect(describeArchive({ ...q, end: '2026-01-01', near: { lat: 0, lon: 0, label: 'Lima', radiusKm: 200 } })).toBe('M7+ · 2000-2026 · within 200 km of Lima');
+    expect(
+      describeArchive({
+        ...q,
+        end: '2026-01-01',
+        near: { lat: 0, lon: 0, label: 'Lima', radiusKm: 200 },
+      }),
+    ).toBe('M7+ · 2000-2026 · within 200 km of Lima');
   });
 });

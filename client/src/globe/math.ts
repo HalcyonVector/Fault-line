@@ -12,13 +12,20 @@ const toRad = (d: number) => (d * Math.PI) / 180;
 export function lonLatToXYZ(lon: number, lat: number, r = 1): [number, number, number] {
   const phi = toRad(lat);
   const lambda = toRad(lon);
-  return [r * Math.cos(phi) * Math.sin(lambda), r * Math.sin(phi), r * Math.cos(phi) * Math.cos(lambda)];
+  return [
+    r * Math.cos(phi) * Math.sin(lambda),
+    r * Math.sin(phi),
+    r * Math.cos(phi) * Math.cos(lambda),
+  ];
 }
 
 /** Inverse of lonLatToXYZ: the lon/lat a direction points at. */
 export function xyzToLonLat(x: number, y: number, z: number): [number, number] {
   const r = Math.hypot(x, y, z) || 1;
-  return [(Math.atan2(x, z) * 180) / Math.PI, (Math.asin(Math.max(-1, Math.min(1, y / r))) * 180) / Math.PI];
+  return [
+    (Math.atan2(x, z) * 180) / Math.PI,
+    (Math.asin(Math.max(-1, Math.min(1, y / r))) * 180) / Math.PI,
+  ];
 }
 
 /** Radius at which an event at `depthKm` is drawn, with depth exaggerated but never past the centre. */

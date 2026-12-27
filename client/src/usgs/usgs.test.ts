@@ -2,7 +2,13 @@ import { afterEach, beforeEach, describe, it, expect, vi } from 'vitest';
 import contMmi from './fixtures/cont_mmi.json';
 import detailJson from './fixtures/detail.json';
 import dyfiGeo from './fixtures/dyfi_geo_10km.json';
-import { buildArchiveQuery, fetchObserved, parseDyfiCells, parseShakeMapContours, searchArchive } from './events';
+import {
+  buildArchiveQuery,
+  fetchObserved,
+  parseDyfiCells,
+  parseShakeMapContours,
+  searchArchive,
+} from './events';
 
 const ok = (body: unknown) => ({ ok: true, status: 200, json: async () => body });
 const fail = (status: number) => ({ ok: false, status });
@@ -19,9 +25,23 @@ const FEED = {
     {
       id: 'us1000abcd',
       geometry: { type: 'Point', coordinates: [142.37, 38.3, 29] }, // off Tohoku, on the Japan Trench
-      properties: { mag: 6.1, magType: 'mww', place: 'off the east coast of Honshu, Japan', time: 1750000000000, tsunami: 1, sig: 572, alert: 'green', felt: 120, type: 'earthquake' },
+      properties: {
+        mag: 6.1,
+        magType: 'mww',
+        place: 'off the east coast of Honshu, Japan',
+        time: 1750000000000,
+        tsunami: 1,
+        sig: 572,
+        alert: 'green',
+        felt: 120,
+        type: 'earthquake',
+      },
     },
-    { id: 'nc2', geometry: { type: 'Point', coordinates: [-98.0, 40.0, 5] }, properties: { mag: 2.6, place: 'Nebraska', time: 1750000200000 } }, // intraplate
+    {
+      id: 'nc2',
+      geometry: { type: 'Point', coordinates: [-98.0, 40.0, 5] },
+      properties: { mag: 2.6, place: 'Nebraska', time: 1750000200000 },
+    }, // intraplate
     { id: 'bad1', geometry: null, properties: { mag: 2.1, time: 1 } },
     { id: 'bad2', geometry: { coordinates: [200, 10, 1] }, properties: { mag: 2.1, time: 1 } },
   ],
@@ -41,7 +61,14 @@ describe('fetchQuakes', () => {
     expect(mock.mock.calls[0][0]).toMatch(/all_day\.geojson$/);
     expect(res).toMatchObject({ range: 'day', stale: false, generatedAt: 1750000300000 });
     expect(res.quakes.map((q) => q.id)).toEqual(['nc2', 'us1000abcd']);
-    expect(res.quakes[1]).toMatchObject({ mag: 6.1, tsunami: 1, felt: 120, alert: 'green', depthKm: 29, plate: { kind: 'subduction', subducting: 'Pacific' } });
+    expect(res.quakes[1]).toMatchObject({
+      mag: 6.1,
+      tsunami: 1,
+      felt: 120,
+      alert: 'green',
+      depthKm: 29,
+      plate: { kind: 'subduction', subducting: 'Pacific' },
+    });
     expect(res.quakes[0].plate).toBeNull();
   });
 
@@ -57,7 +84,10 @@ describe('fetchQuakes', () => {
     stub(() => ok(FEED));
     await fetchQuakes('day');
     stub(() => fail(503));
-    expect(await fetchQuakes('day')).toMatchObject({ stale: true, quakes: [{ id: 'nc2' }, { id: 'us1000abcd' }] });
+    expect(await fetchQuakes('day')).toMatchObject({
+      stale: true,
+      quakes: [{ id: 'nc2' }, { id: 'us1000abcd' }],
+    });
     await expect(fetchQuakes('week')).rejects.toThrow(/503/);
   });
 });
@@ -79,7 +109,9 @@ describe('parsers (real USGS samples)', () => {
     expect(cells[0].ring[4]).toEqual(cells[0].ring[0]);
   });
   it('skips malformed features instead of throwing', () => {
-    expect(parseShakeMapContours({ features: [{ properties: {}, geometry: null }, null] })).toEqual([]);
+    expect(parseShakeMapContours({ features: [{ properties: {}, geometry: null }, null] })).toEqual(
+      [],
+    );
     expect(parseDyfiCells({ features: [{ properties: { cdi: 'x' } }] })).toEqual([]);
     expect(parseDyfiCells(null)).toEqual([]);
   });
@@ -102,7 +134,8 @@ describe('fetchObserved', () => {
 
   it('never fetches product URLs on other hosts', async () => {
     const detail: any = structuredClone(detailJson);
-    detail.properties.products.shakemap[0].contents['download/cont_mmi.json'].url = 'https://example.com/cont_mmi.json';
+    detail.properties.products.shakemap[0].contents['download/cont_mmi.json'].url =
+      'https://example.com/cont_mmi.json';
     const mock = stub((url) => ok(url.includes('/query?') ? detail : dyfiGeo));
     expect((await fetchObserved('us6000pi9w')).shakemap).toBeNull();
     expect(mock.mock.calls.some(([u]) => u.includes('example.com'))).toBe(false);
@@ -119,16 +152,36 @@ describe('archive', () => {
 
   it('builds an FDSN query from validated input', () => {
     const p = buildArchiveQuery(q({ start: '1900-01-01', end: '2026-10-31', minmag: '8' }));
-    expect(Object.fromEntries(p)).toMatchObject({ starttime: '1900-01-01', endtime: '2026-10-31T23:59:59', minmagnitude: '8', orderby: 'magnitude', limit: '500' });
-    const near = buildArchiveQuery(q({ start: '2000-01-01', end: '2001-01-01', lat: '35.7', lon: '139.7', radiusKm: '300', orderby: 'time', limit: '2000' }));
+    expect(Object.fromEntries(p)).toMatchObject({
+      starttime: '1900-01-01',
+      endtime: '2026-10-31T23:59:59',
+      minmagnitude: '8',
+      orderby: 'magnitude',
+      limit: '500',
+    });
+    const near = buildArchiveQuery(
+      q({
+        start: '2000-01-01',
+        end: '2001-01-01',
+        lat: '35.7',
+        lon: '139.7',
+        radiusKm: '300',
+        orderby: 'time',
+        limit: '2000',
+      }),
+    );
     expect(near.get('maxradiuskm')).toBe('300');
     expect(near.get('orderby')).toBe('time');
   });
 
   it('rejects bad input', () => {
     const year = { start: '2020-01-01', end: '2020-02-01' };
-    expect(() => buildArchiveQuery(q({ start: 'yesterday', end: '2020-01-01' }))).toThrow(/YYYY-MM-DD/);
-    expect(() => buildArchiveQuery(q({ start: '2020-01-02', end: '2020-01-01' }))).toThrow(/after start/);
+    expect(() => buildArchiveQuery(q({ start: 'yesterday', end: '2020-01-01' }))).toThrow(
+      /YYYY-MM-DD/,
+    );
+    expect(() => buildArchiveQuery(q({ start: '2020-01-02', end: '2020-01-01' }))).toThrow(
+      /after start/,
+    );
     expect(() => buildArchiveQuery(q({ start: '1800-01-01', end: '2020-01-01' }))).toThrow(/1900/);
     expect(() => buildArchiveQuery(q({ ...year, lat: '10' }))).toThrow(/go together/);
     expect(() => buildArchiveQuery(q({ ...year, minmag: '11' }))).toThrow(/between/);
@@ -136,7 +189,11 @@ describe('archive', () => {
   });
 
   it('normalizes results, flags truncation and does not repeat a search', async () => {
-    const features = Array.from({ length: 3 }, (_, i) => ({ id: `us${i}`, geometry: { coordinates: [-72.7, -36.1, 30] }, properties: { mag: 8 + i / 10, time: 1_000_000 + i, place: 'Chile' } }));
+    const features = Array.from({ length: 3 }, (_, i) => ({
+      id: `us${i}`,
+      geometry: { coordinates: [-72.7, -36.1, 30] },
+      properties: { mag: 8 + i / 10, time: 1_000_000 + i, place: 'Chile' },
+    }));
     const mock = stub(() => ok({ features }));
     const query = q({ start: '1900-01-01', end: '2026-01-01', minmag: '8', limit: '3' });
     const res = await searchArchive(query);
@@ -149,8 +206,12 @@ describe('archive', () => {
 
   it('explains a USGS refusal and treats 204 as no results', async () => {
     stub(() => fail(400));
-    await expect(searchArchive(q({ start: '1900-01-01', end: '2026-01-01', minmag: '1' }))).rejects.toThrow(/narrower/);
+    await expect(
+      searchArchive(q({ start: '1900-01-01', end: '2026-01-01', minmag: '1' })),
+    ).rejects.toThrow(/narrower/);
     stub(() => ({ ok: true, status: 204 }));
-    expect(await searchArchive(q({ start: '2020-01-01', end: '2020-01-02', minmag: '9' }))).toEqual({ quakes: [], truncated: false });
+    expect(await searchArchive(q({ start: '2020-01-01', end: '2020-01-02', minmag: '9' }))).toEqual(
+      { quakes: [], truncated: false },
+    );
   });
 });

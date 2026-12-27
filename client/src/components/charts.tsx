@@ -1,7 +1,13 @@
 import type { HistogramBin } from '../seismology/stats';
 
 /** Vertical bar histogram with an optional vertical marker (e.g. Mc). */
-export function BarChart({ bins, marker, markerLabel, color = 'var(--accent)', format }: {
+export function BarChart({
+  bins,
+  marker,
+  markerLabel,
+  color = 'var(--accent)',
+  format,
+}: {
   bins: HistogramBin[];
   marker?: number | null;
   markerLabel?: string;
@@ -20,7 +26,15 @@ export function BarChart({ bins, marker, markerLabel, color = 'var(--accent)', f
       {bins.map((b, i) => {
         const h = b.count === 0 ? 0 : Math.max(1.5, (b.count / max) * H);
         return (
-          <rect key={i} x={i * bw + 1} y={H - h} width={Math.max(1, bw - 2)} height={h} rx={1.5} fill={color}>
+          <rect
+            key={i}
+            x={i * bw + 1}
+            y={H - h}
+            width={Math.max(1, bw - 2)}
+            height={h}
+            rx={1.5}
+            fill={color}
+          >
             <title>{`${format(b)}: ${b.count}`}</title>
           </rect>
         );
@@ -36,7 +50,9 @@ export function BarChart({ bins, marker, markerLabel, color = 'var(--accent)', f
       {mx !== null && mx >= 0 && mx <= W && (
         <g>
           <line x1={mx} x2={mx} y1={0} y2={H} className="marker" />
-          <text x={mx + 4} y={10} className="marker-label">{markerLabel}</text>
+          <text x={mx + 4} y={10} className="marker-label">
+            {markerLabel}
+          </text>
         </g>
       )}
     </svg>
@@ -44,7 +60,15 @@ export function BarChart({ bins, marker, markerLabel, color = 'var(--accent)', f
 }
 
 /** Gutenberg-Richter plot: log10 N(>=M) against M, with the fitted line from Mc upward. */
-export function GrChart({ points, mc, b }: { points: { mag: number; n: number }[]; mc: number | null; b: number | null }) {
+export function GrChart({
+  points,
+  mc,
+  b,
+}: {
+  points: { mag: number; n: number }[];
+  mc: number | null;
+  b: number | null;
+}) {
   const W = 300;
   const H = 120;
   if (points.length < 2) return null;
@@ -64,22 +88,41 @@ export function GrChart({ points, mc, b }: { points: { mag: number; n: number }[
     }
   }
   return (
-    <svg viewBox={`0 0 ${W} ${H + 16}`} className="chart" role="img" aria-label="Gutenberg-Richter magnitude-frequency plot">
-      {[0, 1, 2, 3, 4].filter((k) => k <= nMax + 0.01).map((k) => (
-        <g key={k}>
-          <line x1={0} x2={W} y1={y(k)} y2={y(k)} className="grid" />
-          <text x={W - 2} y={y(k) - 3} className="tick" textAnchor="end">{10 ** k}</text>
-        </g>
-      ))}
+    <svg
+      viewBox={`0 0 ${W} ${H + 16}`}
+      className="chart"
+      role="img"
+      aria-label="Gutenberg-Richter magnitude-frequency plot"
+    >
+      {[0, 1, 2, 3, 4]
+        .filter((k) => k <= nMax + 0.01)
+        .map((k) => (
+          <g key={k}>
+            <line x1={0} x2={W} y1={y(k)} y2={y(k)} className="grid" />
+            <text x={W - 2} y={y(k) - 3} className="tick" textAnchor="end">
+              {10 ** k}
+            </text>
+          </g>
+        ))}
       {mc !== null && <rect x={0} y={0} width={x(mc)} height={H} className="incomplete" />}
       {points.map((p) => (
-        <circle key={p.mag} cx={x(p.mag)} cy={y(Math.log10(p.n))} r={2.2} className={mc !== null && p.mag < mc - 0.01 ? 'gr-dot gr-dot-dim' : 'gr-dot'} />
+        <circle
+          key={p.mag}
+          cx={x(p.mag)}
+          cy={y(Math.log10(p.n))}
+          r={2.2}
+          className={mc !== null && p.mag < mc - 0.01 ? 'gr-dot gr-dot-dim' : 'gr-dot'}
+        />
       ))}
       {line && <path d={line} className="gr-line" />}
       <line x1={0} x2={W} y1={H + 0.5} y2={H + 0.5} className="axis" />
-      {Array.from({ length: Math.floor(m1) - Math.ceil(m0) + 1 }, (_, i) => Math.ceil(m0) + i).map((m) => (
-        <text key={m} x={x(m)} y={H + 12} className="tick" textAnchor="middle">M{m}</text>
-      ))}
+      {Array.from({ length: Math.floor(m1) - Math.ceil(m0) + 1 }, (_, i) => Math.ceil(m0) + i).map(
+        (m) => (
+          <text key={m} x={x(m)} y={H + 12} className="tick" textAnchor="middle">
+            M{m}
+          </text>
+        ),
+      )}
     </svg>
   );
 }
@@ -91,7 +134,13 @@ export function StackBar({ parts }: { parts: { label: string; value: number; col
     <div className="stack">
       <div className="stack-bar">
         {parts.map((p) =>
-          p.value > 0 ? <span key={p.label} style={{ flexGrow: p.value, background: p.color }} title={`${p.label}: ${p.value}`} /> : null,
+          p.value > 0 ? (
+            <span
+              key={p.label}
+              style={{ flexGrow: p.value, background: p.color }}
+              title={`${p.label}: ${p.value}`}
+            />
+          ) : null,
         )}
       </div>
       <ul className="stack-legend">

@@ -22,7 +22,13 @@ describe('geo', () => {
 });
 
 describe('pointInRing', () => {
-  const square: [number, number][] = [[0, 0], [1, 0], [1, 1], [0, 1], [0, 0]];
+  const square: [number, number][] = [
+    [0, 0],
+    [1, 0],
+    [1, 1],
+    [0, 1],
+    [0, 0],
+  ];
   it('detects inside and outside', () => {
     expect(pointInRing(0.5, 0.5, square)).toBe(true);
     expect(pointInRing(1.5, 0.5, square)).toBe(false);

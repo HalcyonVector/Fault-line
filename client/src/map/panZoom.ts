@@ -114,10 +114,20 @@ export function computeContainFit(
     return { scale: 1, tx: 0, ty: 0 };
   }
   const scale = Math.min(containerWidth / worldWidth, containerHeight / worldHeight);
-  return { scale, tx: (containerWidth - worldWidth * scale) / 2, ty: (containerHeight - worldHeight * scale) / 2 };
+  return {
+    scale,
+    tx: (containerWidth - worldWidth * scale) / 2,
+    ty: (containerHeight - worldHeight * scale) / 2,
+  };
 }
 
 /** Transform that centers world point (wx, wy) in the container at `scale`. */
-export function centerOn(wx: number, wy: number, scale: number, containerWidth: number, containerHeight: number): ViewTransform {
+export function centerOn(
+  wx: number,
+  wy: number,
+  scale: number,
+  containerWidth: number,
+  containerHeight: number,
+): ViewTransform {
   return { scale, tx: containerWidth / 2 - wx * scale, ty: containerHeight / 2 - wy * scale };
 }

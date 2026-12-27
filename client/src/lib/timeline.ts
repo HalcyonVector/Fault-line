@@ -19,10 +19,20 @@ export interface TimeBin {
 }
 
 /** Equal-width bins ending at `endMs`, counting events and their largest magnitude. */
-export function binByTime(quakes: Quake[], endMs: number, spanMs: number, binMs: number): TimeBin[] {
+export function binByTime(
+  quakes: Quake[],
+  endMs: number,
+  spanMs: number,
+  binMs: number,
+): TimeBin[] {
   const n = Math.max(1, Math.ceil(spanMs / binMs));
   const start = endMs - n * binMs;
-  const bins: TimeBin[] = Array.from({ length: n }, (_, i) => ({ start: start + i * binMs, end: start + (i + 1) * binMs, count: 0, maxMag: -Infinity }));
+  const bins: TimeBin[] = Array.from({ length: n }, (_, i) => ({
+    start: start + i * binMs,
+    end: start + (i + 1) * binMs,
+    count: 0,
+    maxMag: -Infinity,
+  }));
   for (const q of quakes) {
     if (q.time === null || q.time < start || q.time > endMs) continue;
     const i = Math.min(n - 1, Math.floor((q.time - start) / binMs));
@@ -39,7 +49,13 @@ export function visibleAt(quakes: Quake[], cursorMs: number | null): Quake[] {
 }
 
 /** Advance a playback cursor; returns null once it passes the live edge (playback finished). */
-export function advanceCursor(cursorMs: number, elapsedRealMs: number, spanMs: number, playSeconds: number, liveEdgeMs: number): number | null {
+export function advanceCursor(
+  cursorMs: number,
+  elapsedRealMs: number,
+  spanMs: number,
+  playSeconds: number,
+  liveEdgeMs: number,
+): number | null {
   const next = cursorMs + (spanMs / (playSeconds * 1000)) * elapsedRealMs;
   return next >= liveEdgeMs ? null : next;
 }

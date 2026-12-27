@@ -15,7 +15,18 @@ function usgsPayload() {
       {
         id: 'us1000abcd',
         geometry: { type: 'Point', coordinates: [142.37, 38.3, 29] }, // off Tohoku, on the Japan Trench
-        properties: { mag: 6.1, magType: 'mww', place: 'off the east coast of Honshu, Japan', time: 1750000000000, tsunami: 1, sig: 572, alert: 'green', url: 'https://earthquake.usgs.gov/x', felt: 120, type: 'earthquake' },
+        properties: {
+          mag: 6.1,
+          magType: 'mww',
+          place: 'off the east coast of Honshu, Japan',
+          time: 1750000000000,
+          tsunami: 1,
+          sig: 572,
+          alert: 'green',
+          url: 'https://earthquake.usgs.gov/x',
+          felt: 120,
+          type: 'earthquake',
+        },
       },
       {
         id: 'nc2',
@@ -46,7 +57,14 @@ describe('GET /api/quakes', () => {
     expect(res.body.quakes.map((q) => q.id)).toEqual(['nc2', 'us1000abcd']);
 
     const tohoku = res.body.quakes[1];
-    expect(tohoku).toMatchObject({ mag: 6.1, magType: 'mww', tsunami: 1, felt: 120, alert: 'green', depthKm: 29 });
+    expect(tohoku).toMatchObject({
+      mag: 6.1,
+      magType: 'mww',
+      tsunami: 1,
+      felt: 120,
+      alert: 'green',
+      depthKm: 29,
+    });
     expect(tohoku.plate.kind).toBe('subduction');
     expect(tohoku.plate.subducting).toBe('Pacific');
 
@@ -100,7 +118,10 @@ describe('GET /api/quakes', () => {
   });
 
   it('returns 502 when USGS fails and nothing is cached', async () => {
-    vi.stubGlobal('fetch', vi.fn(async () => ({ ok: false, status: 500 })));
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () => ({ ok: false, status: 500 })),
+    );
     const app = await freshApp();
     const res = await request(app).get('/api/quakes');
     expect(res.status).toBe(502);

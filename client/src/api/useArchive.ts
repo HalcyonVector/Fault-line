@@ -12,7 +12,12 @@ export interface ArchiveState {
 
 /** Runs an archive search whenever `query` changes (null = idle). */
 export function useArchive(query: ArchiveQuery | null): ArchiveState {
-  const [state, setState] = useState<ArchiveState>({ quakes: [], truncated: false, loading: false, error: null });
+  const [state, setState] = useState<ArchiveState>({
+    quakes: [],
+    truncated: false,
+    loading: false,
+    error: null,
+  });
   const key = query ? archiveParams(query).toString() : null;
 
   useEffect(() => {
@@ -21,10 +26,12 @@ export function useArchive(query: ArchiveQuery | null): ArchiveState {
     setState((s) => ({ ...s, loading: true, error: null }));
     searchArchive(new URLSearchParams(key), controller.signal)
       .then(({ quakes, truncated }) => {
-        if (!controller.signal.aborted) setState({ quakes, truncated, loading: false, error: null });
+        if (!controller.signal.aborted)
+          setState({ quakes, truncated, loading: false, error: null });
       })
       .catch((err) => {
-        if (!controller.signal.aborted) setState({ quakes: [], truncated: false, loading: false, error: err.message });
+        if (!controller.signal.aborted)
+          setState({ quakes: [], truncated: false, loading: false, error: err.message });
       });
     return () => controller.abort();
   }, [key]);

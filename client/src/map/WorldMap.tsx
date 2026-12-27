@@ -1,10 +1,34 @@
-import { memo, useCallback, useEffect, useMemo, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react';
+import {
+  memo,
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type PointerEvent as ReactPointerEvent,
+} from 'react';
 import { useElementSize } from '../hooks/useElementSize';
-import { computeContainFit, clampPan, zoomAroundPoint, centerOn, type ViewTransform } from './panZoom';
+import {
+  computeContainFit,
+  clampPan,
+  zoomAroundPoint,
+  centerOn,
+  type ViewTransform,
+} from './panZoom';
 import { dragReducer, IDLE_DRAG_STATE, wasClick } from './dragState';
 import {
-  WORLD_WIDTH, WORLD_HEIGHT, SPHERE_PATH, GRATICULE_PATH, LAND_PATH, BORDERS_PATH, PLATE_PATHS,
-  project, unproject, circlePath, linesPath, ringPath,
+  WORLD_WIDTH,
+  WORLD_HEIGHT,
+  SPHERE_PATH,
+  GRATICULE_PATH,
+  LAND_PATH,
+  BORDERS_PATH,
+  PLATE_PATHS,
+  project,
+  unproject,
+  circlePath,
+  linesPath,
+  ringPath,
 } from './geography';
 import { depthColor, ageColor, magRadius, mmiColor, PLATE_COLORS } from './colors';
 import { CONTOUR_LEVELS, radiusForMmi, mmiRoman } from '../seismology/intensity';
@@ -15,7 +39,10 @@ import type { ObservedShaking, PlateKind, Quake, ShakingSource, UserLocation } f
 
 export type ColorMode = 'depth' | 'age';
 
-export type ViewRequest = { nonce: number; area: { lon: number; lat: number; radiusKm: number } | null };
+export type ViewRequest = {
+  nonce: number;
+  area: { lon: number; lat: number; radiusKm: number } | null;
+};
 
 export interface MapInsets {
   top: number;
@@ -53,12 +80,36 @@ const MAX_ZOOM = 28;
 const PLATE_ORDER: PlateKind[] = ['divergent', 'transform', 'convergent', 'subduction'];
 
 export function WorldMap(props: Props) {
-  const { quakes, selected, focusNonce, viewRequest, onSelect, colorMode, clockMs, rangeSpanMs, pulseWindowMs, location, picking, onPick, showPlates, showShaking, shakingSource, observed, impacts, insets } = props;
+  const {
+    quakes,
+    selected,
+    focusNonce,
+    viewRequest,
+    onSelect,
+    colorMode,
+    clockMs,
+    rangeSpanMs,
+    pulseWindowMs,
+    location,
+    picking,
+    onPick,
+    showPlates,
+    showShaking,
+    shakingSource,
+    observed,
+    impacts,
+    insets,
+  } = props;
   const containerRef = useRef<HTMLDivElement>(null);
   const { width, height } = useElementSize(containerRef);
   // Default view: the whole world fitted into the area the floating panels leave uncovered.
   const fit = useMemo(() => {
-    const f = computeContainFit(WORLD_WIDTH, WORLD_HEIGHT, Math.max(1, width - insets.left - insets.right), Math.max(1, height - insets.top - insets.bottom));
+    const f = computeContainFit(
+      WORLD_WIDTH,
+      WORLD_HEIGHT,
+      Math.max(1, width - insets.left - insets.right),
+      Math.max(1, height - insets.top - insets.bottom),
+    );
     return { scale: f.scale, tx: f.tx + insets.left, ty: f.ty + insets.top };
   }, [width, height, insets.left, insets.right, insets.top, insets.bottom]);
   const [view, setView] = useState<ViewTransform | null>(null);
@@ -82,7 +133,8 @@ export function WorldMap(props: Props) {
 
   // Refit when the container changes size (first layout, window resize, rotation).
   useEffect(() => {
-    if (width > 0 && height > 0) setView((cur) => (cur && cur.scale > fit.scale * 1.001 ? clampView(cur) : null));
+    if (width > 0 && height > 0)
+      setView((cur) => (cur && cur.scale > fit.scale * 1.001 ? clampView(cur) : null));
   }, [width, height, fit.scale, clampView]);
 
   const animateTo = useCallback(
@@ -120,10 +172,17 @@ export function WorldMap(props: Props) {
     if (!p) return;
     const visW = Math.max(100, width - insets.left - insets.right);
     const visH = Math.max(100, height - insets.top - insets.bottom);
-    const zoneKm = Math.max(radiusForMmi(selected.mag, selected.depthKm, 4), aftershockZoneKm(selected.mag), 450);
+    const zoneKm = Math.max(
+      radiusForMmi(selected.mag, selected.depthKm, 4),
+      aftershockZoneKm(selected.mag),
+      450,
+    );
     // Zoom so the felt-shaking footprint spans about 70% of the visible area, with regional context around it.
     const radiusWorld = (zoneKm / 111.195) * (WORLD_WIDTH / 360) * 0.87;
-    const scale = Math.min(maxScale, Math.max(minScale * 1.5, (0.35 * Math.min(visW, visH)) / radiusWorld));
+    const scale = Math.min(
+      maxScale,
+      Math.max(minScale * 1.5, (0.35 * Math.min(visW, visH)) / radiusWorld),
+    );
     const c = centerOn(p[0], p[1], scale, visW, visH);
     animateTo({ scale, tx: c.tx + insets.left, ty: c.ty + insets.top });
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -137,15 +196,21 @@ export function WorldMap(props: Props) {
     const visW = Math.max(100, width - insets.left - insets.right);
     const visH = Math.max(100, height - insets.top - insets.bottom);
     const radiusWorld = (a.radiusKm / 111.195) * (WORLD_WIDTH / 360) * 0.87;
-    const scale = Math.min(maxScale, Math.max(minScale, (0.28 * Math.min(visW, visH)) / radiusWorld));
+    const scale = Math.min(
+      maxScale,
+      Math.max(minScale, (0.28 * Math.min(visW, visH)) / radiusWorld),
+    );
     const c = centerOn(p[0], p[1], scale, visW, visH);
     animateTo({ scale, tx: c.tx + insets.left, ty: c.ty + insets.top });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [viewRequest.nonce]);
 
-  useEffect(() => () => {
-    if (anim.current) cancelAnimationFrame(anim.current);
-  }, []);
+  useEffect(
+    () => () => {
+      if (anim.current) cancelAnimationFrame(anim.current);
+    },
+    [],
+  );
 
   const localPoint = (e: { clientX: number; clientY: number }) => {
     const r = containerRef.current!.getBoundingClientRect();
@@ -211,7 +276,7 @@ export function WorldMap(props: Props) {
       return;
     }
     const id = (e.target as Element).getAttribute?.('data-id');
-    setHover(id ? quakes.find((q) => q.id === id) ?? null : null);
+    setHover(id ? (quakes.find((q) => q.id === id) ?? null) : null);
   };
 
   const onPointerUp = (e: ReactPointerEvent) => {
@@ -253,15 +318,32 @@ export function WorldMap(props: Props) {
   const observedLayer = useMemo(() => {
     if (!selected || !showShaking || !observed || observed.eventId !== selected.id) return null;
     if (shakingSource === 'shakemap' && observed.shakemap) {
-      return { kind: 'shakemap' as const, items: observed.shakemap.contours.map((c) => ({ key: `sm${c.mmi}`, value: c.mmi, d: linesPath(c.lines) })) };
+      return {
+        kind: 'shakemap' as const,
+        items: observed.shakemap.contours.map((c) => ({
+          key: `sm${c.mmi}`,
+          value: c.mmi,
+          d: linesPath(c.lines),
+        })),
+      };
     }
     if (shakingSource === 'dyfi' && observed.dyfi) {
-      return { kind: 'dyfi' as const, items: observed.dyfi.cells.map((c, i) => ({ key: `dy${i}`, value: c.cdi, d: ringPath(c.ring) })) };
+      return {
+        kind: 'dyfi' as const,
+        items: observed.dyfi.cells.map((c, i) => ({
+          key: `dy${i}`,
+          value: c.cdi,
+          d: ringPath(c.ring),
+        })),
+      };
     }
     return null;
   }, [selected, showShaking, shakingSource, observed]);
 
-  const zonePath = useMemo(() => (selected ? circlePath(selected.lon, selected.lat, aftershockZoneKm(selected.mag)) : ''), [selected]);
+  const zonePath = useMemo(
+    () => (selected ? circlePath(selected.lon, selected.lat, aftershockZoneKm(selected.mag)) : ''),
+    [selected],
+  );
   const selectedPt = selected ? project(selected.lon, selected.lat) : null;
   const locationPt = location ? project(location.lon, location.lat) : null;
   const hoverPt = hover ? project(hover.lon, hover.lat) : null;
@@ -294,33 +376,71 @@ export function WorldMap(props: Props) {
             <StaticBase showPlates={showPlates} />
 
             {contours.map((c) => (
-              <path key={c.level} d={c.d} className="contour" style={{ fill: mmiColor(c.level), stroke: mmiColor(c.level) }} />
+              <path
+                key={c.level}
+                d={c.d}
+                className="contour"
+                style={{ fill: mmiColor(c.level), stroke: mmiColor(c.level) }}
+              />
             ))}
             {observedLayer?.kind === 'dyfi' &&
-              observedLayer.items.map((c) => <path key={c.key} d={c.d} className="dyfi-cell" style={{ fill: mmiColor(c.value) }} />)}
+              observedLayer.items.map((c) => (
+                <path
+                  key={c.key}
+                  d={c.d}
+                  className="dyfi-cell"
+                  style={{ fill: mmiColor(c.value) }}
+                />
+              ))}
             {observedLayer?.kind === 'shakemap' &&
-              observedLayer.items.map((c) => <path key={c.key} d={c.d} className="shakemap-line" style={{ stroke: mmiColor(c.value) }} />)}
+              observedLayer.items.map((c) => (
+                <path
+                  key={c.key}
+                  d={c.d}
+                  className="shakemap-line"
+                  style={{ stroke: mmiColor(c.value) }}
+                />
+              ))}
             {selected && <path d={zonePath} className="zone" />}
 
-            <QuakeLayer quakes={quakes} colorMode={colorMode} clockMs={clockMs} rangeSpanMs={rangeSpanMs} pulseWindowMs={pulseWindowMs} markerScale={markerScale} />
+            <QuakeLayer
+              quakes={quakes}
+              colorMode={colorMode}
+              clockMs={clockMs}
+              rangeSpanMs={rangeSpanMs}
+              pulseWindowMs={pulseWindowMs}
+              markerScale={markerScale}
+            />
 
-            {selected && contours.map((c) => {
-              const p = project(selected.lon, Math.min(89, selected.lat + c.r / 111.195));
-              // Skip labels on rings too small on screen to label without colliding with the marker.
-              const ringPx = p && selectedPt ? Math.abs(selectedPt[1] - p[1]) * v.scale : 0;
-              return p && ringPx > 30 ? (
-                <text key={c.level} x={p[0]} y={p[1]} className="contour-label" style={{ fontSize: 11 / v.scale, fill: mmiColor(c.level) }} dy={-3 / v.scale}>
-                  {mmiRoman(c.level)}
-                </text>
-              ) : null;
-            })}
+            {selected &&
+              contours.map((c) => {
+                const p = project(selected.lon, Math.min(89, selected.lat + c.r / 111.195));
+                // Skip labels on rings too small on screen to label without colliding with the marker.
+                const ringPx = p && selectedPt ? Math.abs(selectedPt[1] - p[1]) * v.scale : 0;
+                return p && ringPx > 30 ? (
+                  <text
+                    key={c.level}
+                    x={p[0]}
+                    y={p[1]}
+                    className="contour-label"
+                    style={{ fontSize: 11 / v.scale, fill: mmiColor(c.level) }}
+                    dy={-3 / v.scale}
+                  >
+                    {mmiRoman(c.level)}
+                  </text>
+                ) : null;
+              })}
 
             {impacts.map((c) => {
               const p = project(c.lon, c.lat);
               return p ? (
                 <g key={`${c.name}-${c.country}`} className="city">
                   <circle cx={p[0]} cy={p[1]} r={2.6 / v.scale} />
-                  <text x={p[0] + 5 / v.scale} y={p[1] + 3.5 / v.scale} style={{ fontSize: 11 / v.scale }}>
+                  <text
+                    x={p[0] + 5 / v.scale}
+                    y={p[1] + 3.5 / v.scale}
+                    style={{ fontSize: 11 / v.scale }}
+                  >
                     {c.name}
                   </text>
                 </g>
@@ -328,17 +448,31 @@ export function WorldMap(props: Props) {
             })}
 
             {selectedPt && selected && (
-              <g className="selected-marker" transform={`translate(${selectedPt[0]},${selectedPt[1]}) scale(${1 / v.scale})`}>
-                <circle r={magRadius(selected.mag) * (1 + Math.log2(Math.max(1, zoomLevel)) * 0.12) + 5} className="selected-ring" />
-                <circle r={magRadius(selected.mag) * (1 + Math.log2(Math.max(1, zoomLevel)) * 0.12) + 5} className="selected-ring selected-ring-pulse" />
+              <g
+                className="selected-marker"
+                transform={`translate(${selectedPt[0]},${selectedPt[1]}) scale(${1 / v.scale})`}
+              >
+                <circle
+                  r={magRadius(selected.mag) * (1 + Math.log2(Math.max(1, zoomLevel)) * 0.12) + 5}
+                  className="selected-ring"
+                />
+                <circle
+                  r={magRadius(selected.mag) * (1 + Math.log2(Math.max(1, zoomLevel)) * 0.12) + 5}
+                  className="selected-ring selected-ring-pulse"
+                />
               </g>
             )}
 
             {locationPt && (
-              <g className="you" transform={`translate(${locationPt[0]},${locationPt[1]}) scale(${1 / v.scale})`}>
+              <g
+                className="you"
+                transform={`translate(${locationPt[0]},${locationPt[1]}) scale(${1 / v.scale})`}
+              >
                 <circle r={13} className="you-halo" />
                 <circle r={4.5} className="you-dot" />
-                <text x={9} y={-8}>You</text>
+                <text x={9} y={-8}>
+                  You
+                </text>
               </g>
             )}
           </g>
@@ -346,18 +480,31 @@ export function WorldMap(props: Props) {
       )}
 
       {hover && hoverPt && !drag.current.active && (
-        <div className="map-tip" style={{ left: hoverPt[0] * v.scale + v.tx, top: hoverPt[1] * v.scale + v.ty }}>
+        <div
+          className="map-tip"
+          style={{ left: hoverPt[0] * v.scale + v.tx, top: hoverPt[1] * v.scale + v.ty }}
+        >
           <strong>M{hover.mag.toFixed(1)}</strong> {hover.place}
           <span>
-            {hover.time ? formatRelativeTime(hover.time, Date.now()) : ''} · {Math.round(hover.depthKm)} km deep
+            {hover.time ? formatRelativeTime(hover.time, Date.now()) : ''} ·{' '}
+            {Math.round(hover.depthKm)} km deep
           </span>
         </div>
       )}
 
       <div className="map-zoom" style={{ right: insets.right + 14, bottom: insets.bottom + 14 }}>
-        <button type="button" onClick={() => zoomBy(1.6)} aria-label="Zoom in">+</button>
-        <button type="button" onClick={() => zoomBy(1 / 1.6)} aria-label="Zoom out">−</button>
-        <button type="button" onClick={() => animateTo(fit)} aria-label="Reset view" title="Reset view">
+        <button type="button" onClick={() => zoomBy(1.6)} aria-label="Zoom in">
+          +
+        </button>
+        <button type="button" onClick={() => zoomBy(1 / 1.6)} aria-label="Zoom out">
+          −
+        </button>
+        <button
+          type="button"
+          onClick={() => animateTo(fit)}
+          aria-label="Reset view"
+          title="Reset view"
+        >
           <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true">
             <circle cx="8" cy="8" r="5.5" fill="none" stroke="currentColor" strokeWidth="1.4" />
             <path d="M8 1v3M8 12v3M1 8h3M12 8h3" stroke="currentColor" strokeWidth="1.4" />
@@ -365,7 +512,11 @@ export function WorldMap(props: Props) {
         </button>
       </div>
 
-      {picking && <div className="map-picking-hint">Click anywhere on the map to set your location · Esc to cancel</div>}
+      {picking && (
+        <div className="map-picking-hint">
+          Click anywhere on the map to set your location · Esc to cancel
+        </div>
+      )}
     </div>
   );
 }
@@ -380,7 +531,12 @@ const StaticBase = memo(function StaticBase({ showPlates }: { showPlates: boolea
       <path d={BORDERS_PATH} className="borders" />
       {showPlates &&
         PLATE_ORDER.map((kind) => (
-          <path key={kind} d={PLATE_PATHS[kind]} className={`plate plate-${kind}`} style={{ stroke: PLATE_COLORS[kind] }} />
+          <path
+            key={kind}
+            d={PLATE_PATHS[kind]}
+            className={`plate plate-${kind}`}
+            style={{ stroke: PLATE_COLORS[kind] }}
+          />
         ))}
       <path d={SPHERE_PATH} className="sphere-edge" />
     </>
@@ -397,7 +553,14 @@ interface LayerProps {
 }
 
 /** Every event as a circle in world space; memoized so panning (which only moves the parent group) never re-renders it. */
-const QuakeLayer = memo(function QuakeLayer({ quakes, colorMode, clockMs, rangeSpanMs, pulseWindowMs, markerScale }: LayerProps) {
+const QuakeLayer = memo(function QuakeLayer({
+  quakes,
+  colorMode,
+  clockMs,
+  rangeSpanMs,
+  pulseWindowMs,
+  markerScale,
+}: LayerProps) {
   const sorted = useMemo(() => [...quakes].sort((a, b) => a.mag - b.mag), [quakes]);
   return (
     <g className="quakes">
@@ -410,8 +573,12 @@ const QuakeLayer = memo(function QuakeLayer({ quakes, colorMode, clockMs, rangeS
         const fresh = q.time !== null && clockMs - q.time >= 0 && clockMs - q.time < pulseWindowMs;
         return (
           <g key={q.id}>
-            {fresh && <circle cx={p[0]} cy={p[1]} r={r} className="pulse" style={{ stroke: color }} />}
-            {q.mag >= 5.5 && <circle cx={p[0]} cy={p[1]} r={r * 1.9} className="halo" style={{ fill: color }} />}
+            {fresh && (
+              <circle cx={p[0]} cy={p[1]} r={r} className="pulse" style={{ stroke: color }} />
+            )}
+            {q.mag >= 5.5 && (
+              <circle cx={p[0]} cy={p[1]} r={r * 1.9} className="halo" style={{ fill: color }} />
+            )}
             <circle
               cx={p[0]}
               cy={p[1]}

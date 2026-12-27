@@ -2,7 +2,9 @@
 // archive searches, both through the FDSN event web service.
 import { normalizeFeature, withPlate } from './usgsFeed.js';
 
-export const FDSN_URL = (process.env.USGS_FDSN_URL ?? 'https://earthquake.usgs.gov/fdsnws/event/1').replace(/\/$/, '');
+export const FDSN_URL = (
+  process.env.USGS_FDSN_URL ?? 'https://earthquake.usgs.gov/fdsnws/event/1'
+).replace(/\/$/, '');
 
 // Product files are only ever fetched from USGS itself (or from the configured
 // FDSN host, so a local mirror works). Anything else in a detail response is ignored.
@@ -23,7 +25,8 @@ async function cached(key, ttlMs, load) {
 async function getJson(url, timeoutMs = 12_000) {
   const res = await fetch(url, { signal: AbortSignal.timeout(timeoutMs) });
   if (res.status === 204) return null;
-  if (!res.ok) throw Object.assign(new Error(`USGS responded ${res.status}`), { upstreamStatus: res.status });
+  if (!res.ok)
+    throw Object.assign(new Error(`USGS responded ${res.status}`), { upstreamStatus: res.status });
   return res.json();
 }
 
@@ -48,8 +51,15 @@ export function parseShakeMapContours(geojson) {
     const mmi = Number(f?.properties?.value);
     const g = f?.geometry;
     if (!Number.isFinite(mmi) || !g) continue;
-    const lines = g.type === 'LineString' ? [g.coordinates] : g.type === 'MultiLineString' ? g.coordinates : [];
-    const clean = lines.map((l) => l.filter((p) => Number.isFinite(p?.[0]) && Number.isFinite(p?.[1])).map(([x, y]) => [round(x), round(y)])).filter((l) => l.length > 1);
+    const lines =
+      g.type === 'LineString' ? [g.coordinates] : g.type === 'MultiLineString' ? g.coordinates : [];
+    const clean = lines
+      .map((l) =>
+        l
+          .filter((p) => Number.isFinite(p?.[0]) && Number.isFinite(p?.[1]))
+          .map(([x, y]) => [round(x), round(y)]),
+      )
+      .filter((l) => l.length > 1);
     if (clean.length) out.push({ mmi, lines: clean });
   }
   return out.sort((a, b) => a.mmi - b.mmi);
@@ -69,7 +79,12 @@ export function parseDyfiCells(geojson) {
     const [fx, fy] = pts[0];
     const [lx, ly] = pts[pts.length - 1];
     if (fx !== lx || fy !== ly) pts.push([fx, fy]);
-    out.push({ cdi, responses: Number(p.nresp) || 0, distanceKm: Number.isFinite(Number(p.dist)) ? Number(p.dist) : null, ring: pts });
+    out.push({
+      cdi,
+      responses: Number(p.nresp) || 0,
+      distanceKm: Number.isFinite(Number(p.dist)) ? Number(p.dist) : null,
+      ring: pts,
+    });
   }
   return out;
 }
@@ -81,13 +96,17 @@ export function parseDyfiCells(geojson) {
  */
 export async function fetchObserved(eventId) {
   return cached(`observed:${eventId}`, 10 * 60_000, async () => {
-    const detail = await getJson(`${FDSN_URL}/query?eventid=${encodeURIComponent(eventId)}&format=geojson`);
+    const detail = await getJson(
+      `${FDSN_URL}/query?eventid=${encodeURIComponent(eventId)}&format=geojson`,
+    );
     if (!detail) return { eventId, shakemap: null, dyfi: null };
 
     const sm = product(detail, 'shakemap');
     const dy = product(detail, 'dyfi');
     const smUrl = safeProductUrl(sm?.contents?.['download/cont_mmi.json']?.url);
-    const dyUrl = safeProductUrl(dy?.contents?.['dyfi_geo_10km.geojson']?.url ?? dy?.contents?.['dyfi_geo_1km.geojson']?.url);
+    const dyUrl = safeProductUrl(
+      dy?.contents?.['dyfi_geo_10km.geojson']?.url ?? dy?.contents?.['dyfi_geo_1km.geojson']?.url,
+    );
 
     const [smJson, dyJson] = await Promise.all([
       smUrl ? getJson(smUrl).catch(() => null) : null,
@@ -98,10 +117,19 @@ export async function fetchObserved(eventId) {
     return {
       eventId,
       shakemap: smJson
-        ? { maxMmi: num(sm.properties?.maxmmi), contours: parseShakeMapContours(smJson), url: detail.properties?.url ? `${detail.properties.url}/shakemap` : null }
+        ? {
+            maxMmi: num(sm.properties?.maxmmi),
+            contours: parseShakeMapContours(smJson),
+            url: detail.properties?.url ? `${detail.properties.url}/shakemap` : null,
+          }
         : null,
       dyfi: dyJson
-        ? { maxCdi: num(dy.properties?.maxmmi), responses: num(dy.properties?.numResp ?? dy.properties?.['num-responses']), cells: parseDyfiCells(dyJson), url: detail.properties?.url ? `${detail.properties.url}/dyfi` : null }
+        ? {
+            maxCdi: num(dy.properties?.maxmmi),
+            responses: num(dy.properties?.numResp ?? dy.properties?.['num-responses']),
+            cells: parseDyfiCells(dyJson),
+            url: detail.properties?.url ? `${detail.properties.url}/dyfi` : null,
+          }
         : null,
     };
   });
@@ -111,13 +139,15 @@ export async function fetchObserved(eventId) {
 export function buildArchiveQuery(q) {
   const bad = (msg) => Object.assign(new Error(msg), { status: 400 });
   const date = (v, name) => {
-    if (typeof v !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(v) || Number.isNaN(Date.parse(v))) throw bad(`${name} must be YYYY-MM-DD`);
+    if (typeof v !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(v) || Number.isNaN(Date.parse(v)))
+      throw bad(`${name} must be YYYY-MM-DD`);
     return v;
   };
   const number = (v, name, lo, hi) => {
     if (v === undefined || v === '') return undefined;
     const n = Number(v);
-    if (!Number.isFinite(n) || n < lo || n > hi) throw bad(`${name} must be between ${lo} and ${hi}`);
+    if (!Number.isFinite(n) || n < lo || n > hi)
+      throw bad(`${name} must be between ${lo} and ${hi}`);
     return n;
   };
 
@@ -126,7 +156,12 @@ export function buildArchiveQuery(q) {
   if (Date.parse(end) < Date.parse(start)) throw bad('end must be after start');
   if (Date.parse(start) < Date.parse('1900-01-01')) throw bad('start must be 1900 or later');
 
-  const params = new URLSearchParams({ format: 'geojson', starttime: start, endtime: `${end}T23:59:59`, eventtype: 'earthquake' });
+  const params = new URLSearchParams({
+    format: 'geojson',
+    starttime: start,
+    endtime: `${end}T23:59:59`,
+    eventtype: 'earthquake',
+  });
   const minmag = number(q.minmag, 'minmag', 0, 10);
   const maxmag = number(q.maxmag, 'maxmag', 0, 10);
   const lat = number(q.lat, 'lat', -90, 90);
@@ -137,7 +172,10 @@ export function buildArchiveQuery(q) {
 
   if (minmag !== undefined) params.set('minmagnitude', String(minmag));
   if (maxmag !== undefined) params.set('maxmagnitude', String(maxmag));
-  if ((lat === undefined) !== (lon === undefined) || (lat !== undefined && radiusKm === undefined)) {
+  if (
+    (lat === undefined) !== (lon === undefined) ||
+    (lat !== undefined && radiusKm === undefined)
+  ) {
     throw bad('lat, lon and radiusKm go together');
   }
   if (lat !== undefined) {
@@ -160,11 +198,20 @@ export async function searchArchive(query) {
       data = await getJson(`${FDSN_URL}/query?${params}`, 25_000);
     } catch (err) {
       // FDSN answers 400 for queries it refuses, e.g. more than 20,000 matches before the limit.
-      if (err.upstreamStatus === 400) throw Object.assign(new Error('USGS rejected that search. Try a narrower date range or a higher magnitude.'), { status: 400 });
+      if (err.upstreamStatus === 400)
+        throw Object.assign(
+          new Error('USGS rejected that search. Try a narrower date range or a higher magnitude.'),
+          { status: 400 },
+        );
       throw err;
     }
     const quakes = (data?.features ?? []).map(normalizeFeature).filter(Boolean).map(withPlate);
     const limit = Number(params.get('limit'));
-    return { quakes, count: quakes.length, truncated: quakes.length >= limit, query: Object.fromEntries(params) };
+    return {
+      quakes,
+      count: quakes.length,
+      truncated: quakes.length >= limit,
+      query: Object.fromEntries(params),
+    };
   });
 }

@@ -12,7 +12,13 @@ interface Props {
   onSelect: (id: string) => void;
 }
 
-export const QuakeRow = memo(function QuakeRow({ quake: q, selected, nowMs, distanceKm, onSelect }: Props) {
+export const QuakeRow = memo(function QuakeRow({
+  quake: q,
+  selected,
+  nowMs,
+  distanceKm,
+  onSelect,
+}: Props) {
   return (
     <li>
       <button
@@ -35,9 +41,21 @@ export const QuakeRow = memo(function QuakeRow({ quake: q, selected, nowMs, dist
           </span>
         </span>
         <span className="row-tags">
-          {q.tsunami === 1 && <span className="tag tag-tsunami" title="USGS tsunami flag set">Tsunami</span>}
-          {q.alert && <span className={`tag tag-pager-${q.alert}`} title="USGS PAGER alert level">{q.alert}</span>}
-          {q.felt ? <span className="tag" title="'Did You Feel It?' reports">{q.felt} felt</span> : null}
+          {q.tsunami === 1 && (
+            <span className="tag tag-tsunami" title="USGS tsunami flag set">
+              Tsunami
+            </span>
+          )}
+          {q.alert && (
+            <span className={`tag tag-pager-${q.alert}`} title="USGS PAGER alert level">
+              {q.alert}
+            </span>
+          )}
+          {q.felt ? (
+            <span className="tag" title="'Did You Feel It?' reports">
+              {q.felt} felt
+            </span>
+          ) : null}
           {q.type !== 'earthquake' && <span className="tag tag-muted">{q.type}</span>}
         </span>
       </button>

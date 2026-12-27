@@ -47,7 +47,14 @@ export function dragReducer(state: DragState, event: DragPointerEvent): DragStep
   switch (event.type) {
     case 'pointerdown':
       return {
-        next: { active: true, startX: event.x, startY: event.y, lastX: event.x, lastY: event.y, moved: false },
+        next: {
+          active: true,
+          startX: event.x,
+          startY: event.y,
+          lastX: event.x,
+          lastY: event.y,
+          moved: false,
+        },
         dx: 0,
         dy: 0,
       };

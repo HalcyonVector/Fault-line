@@ -35,7 +35,11 @@ describe('dragReducer', () => {
 
   it('flags "moved" once total displacement exceeds the click threshold', () => {
     const down = dragReducer(IDLE_DRAG_STATE, { type: 'pointerdown', x: 0, y: 0 }).next;
-    const bigMove = dragReducer(down, { type: 'pointermove', x: DRAG_CLICK_THRESHOLD_PX + 10, y: 0 }).next;
+    const bigMove = dragReducer(down, {
+      type: 'pointermove',
+      x: DRAG_CLICK_THRESHOLD_PX + 10,
+      y: 0,
+    }).next;
     expect(bigMove.moved).toBe(true);
     const upState = dragReducer(bigMove, { type: 'pointerup' }).next;
     expect(wasClick(upState)).toBe(false);

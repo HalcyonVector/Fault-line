@@ -2,10 +2,18 @@ import { haversineKm } from './geo';
 import { estimateMmi, mmiRoman } from '../seismology/intensity';
 import type { AlertSettings, Quake, UserLocation } from '../types';
 
-export const DEFAULT_ALERT_SETTINGS: AlertSettings = { enabled: false, globalMinMag: 6, nearMinMmi: 3 };
+export const DEFAULT_ALERT_SETTINGS: AlertSettings = {
+  enabled: false,
+  globalMinMag: 6,
+  nearMinMmi: 3,
+};
 
 /** Why a quake deserves an alert under these settings, or null if it doesn't. */
-export function alertReason(q: Quake, settings: AlertSettings, location: UserLocation | null): string | null {
+export function alertReason(
+  q: Quake,
+  settings: AlertSettings,
+  location: UserLocation | null,
+): string | null {
   if (location) {
     const km = haversineKm(location.lon, location.lat, q.lon, q.lat);
     const mmi = estimateMmi(q.mag, km, q.depthKm);
@@ -13,7 +21,8 @@ export function alertReason(q: Quake, settings: AlertSettings, location: UserLoc
       return `Possibly felt at ${location.label} (est. intensity ${mmiRoman(mmi)}, ${Math.round(km)} km away)`;
     }
   }
-  if (q.mag >= settings.globalMinMag) return `M${settings.globalMinMag.toFixed(1)} or larger anywhere`;
+  if (q.mag >= settings.globalMinMag)
+    return `M${settings.globalMinMag.toFixed(1)} or larger anywhere`;
   return null;
 }
 

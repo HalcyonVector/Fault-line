@@ -24,7 +24,10 @@ export function createApp() {
   // In production, serve the built client (npm run build) as static assets.
   // Vite content-hashes everything under /assets, so those can be cached forever;
   // the rest (index.html, sw.js, manifest) must always revalidate.
-  app.use('/assets', express.static(path.join(CLIENT_DIST, 'assets'), { maxAge: '1y', immutable: true }));
+  app.use(
+    '/assets',
+    express.static(path.join(CLIENT_DIST, 'assets'), { maxAge: '1y', immutable: true }),
+  );
   app.use(express.static(CLIENT_DIST, { index: false, maxAge: 0 }));
   app.get('*', (_req, res, next) => {
     res.set('Cache-Control', 'no-cache');

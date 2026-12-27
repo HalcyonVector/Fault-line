@@ -6,18 +6,39 @@ const toDeg = (r: number) => (r * 180) / Math.PI;
 export function haversineKm(lon1: number, lat1: number, lon2: number, lat2: number): number {
   const dLat = toRad(lat2 - lat1);
   const dLon = toRad(lon2 - lon1);
-  const a = Math.sin(dLat / 2) ** 2 + Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.sin(dLon / 2) ** 2;
+  const a =
+    Math.sin(dLat / 2) ** 2 +
+    Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.sin(dLon / 2) ** 2;
   return 2 * EARTH_RADIUS_KM * Math.asin(Math.min(1, Math.sqrt(a)));
 }
 
 /** Initial bearing from point 1 to point 2, degrees clockwise from north, 0..360. */
 export function bearingDeg(lon1: number, lat1: number, lon2: number, lat2: number): number {
   const y = Math.sin(toRad(lon2 - lon1)) * Math.cos(toRad(lat2));
-  const x = Math.cos(toRad(lat1)) * Math.sin(toRad(lat2)) - Math.sin(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.cos(toRad(lon2 - lon1));
+  const x =
+    Math.cos(toRad(lat1)) * Math.sin(toRad(lat2)) -
+    Math.sin(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.cos(toRad(lon2 - lon1));
   return (toDeg(Math.atan2(y, x)) + 360) % 360;
 }
 
-const COMPASS = ['N', 'NNE', 'NE', 'ENE', 'E', 'ESE', 'SE', 'SSE', 'S', 'SSW', 'SW', 'WSW', 'W', 'WNW', 'NW', 'NNW'];
+const COMPASS = [
+  'N',
+  'NNE',
+  'NE',
+  'ENE',
+  'E',
+  'ESE',
+  'SE',
+  'SSE',
+  'S',
+  'SSW',
+  'SW',
+  'WSW',
+  'W',
+  'WNW',
+  'NW',
+  'NNW',
+];
 
 /** 16-point compass label for a bearing. */
 export function compassPoint(bearing: number): string {
@@ -47,7 +68,14 @@ export function wrapLon(d: number): number {
  * to well under a kilometre at that scale, and much cheaper than true
  * great-circle cross-track math for thousands of segments.
  */
-export function pointToSegmentKm(lon: number, lat: number, lon1: number, lat1: number, lon2: number, lat2: number): number {
+export function pointToSegmentKm(
+  lon: number,
+  lat: number,
+  lon1: number,
+  lat1: number,
+  lon2: number,
+  lat2: number,
+): number {
   const k = Math.cos(toRad(lat));
   const ax = wrapLon(lon1 - lon) * k;
   const ay = lat1 - lat;

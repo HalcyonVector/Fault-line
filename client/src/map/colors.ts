@@ -15,7 +15,8 @@ function ramp(stops: Stop[], v: number): string {
   return rgb(stops[stops.length - 1][1]);
 }
 
-const rgb = ([r, g, b]: [number, number, number]) => `rgb(${Math.round(r)}, ${Math.round(g)}, ${Math.round(b)})`;
+const rgb = ([r, g, b]: [number, number, number]) =>
+  `rgb(${Math.round(r)}, ${Math.round(g)}, ${Math.round(b)})`;
 
 /** Depth color: hot and bright for shallow events, cooling to violet for deep ones. */
 export const DEPTH_STOPS: Stop[] = [
@@ -42,7 +43,18 @@ export function ageColor(t: number): string {
 }
 
 /** USGS ShakeMap intensity colors, I..X. */
-const MMI_COLORS = ['#ffffff', '#bfccff', '#a0e6ff', '#80ffff', '#7aff93', '#ffff00', '#ffc800', '#ff9100', '#ff0000', '#c80000'];
+const MMI_COLORS = [
+  '#ffffff',
+  '#bfccff',
+  '#a0e6ff',
+  '#80ffff',
+  '#7aff93',
+  '#ffff00',
+  '#ffc800',
+  '#ff9100',
+  '#ff0000',
+  '#c80000',
+];
 export function mmiColor(mmi: number): string {
   return MMI_COLORS[Math.min(9, Math.max(0, Math.round(mmi) - 1))];
 }

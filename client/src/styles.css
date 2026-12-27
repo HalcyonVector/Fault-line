@@ -180,7 +180,9 @@ button:disabled {
   font-size: 21px;
   font-weight: 600;
   letter-spacing: -0.01em;
-  font-variation-settings: 'opsz' 48, 'SOFT' 50;
+  font-variation-settings:
+    'opsz' 48,
+    'SOFT' 50;
 }
 
 .status {
@@ -265,7 +267,9 @@ button:disabled {
   font-size: 13px;
   font-weight: 600;
   color: var(--muted);
-  transition: background 0.15s, color 0.15s;
+  transition:
+    background 0.15s,
+    color 0.15s;
 }
 
 .seg button:hover {
@@ -314,7 +318,9 @@ button:disabled {
   display: flex;
   flex-direction: column;
   gap: 2px;
-  transition: border-color 0.15s, background 0.15s;
+  transition:
+    border-color 0.15s,
+    background 0.15s;
 }
 
 .preset:hover:not(:disabled) {
@@ -432,7 +438,10 @@ button:disabled {
   font-size: 13px;
   font-weight: 600;
   color: var(--ink-2);
-  transition: background 0.15s, border-color 0.15s, color 0.15s;
+  transition:
+    background 0.15s,
+    border-color 0.15s,
+    color 0.15s;
   max-width: 200px;
 }
 
@@ -648,7 +657,9 @@ input[type='range'] {
   font-weight: 650;
   color: var(--ink);
   text-decoration: none;
-  transition: background 0.15s, transform 0.1s;
+  transition:
+    background 0.15s,
+    transform 0.1s;
 }
 
 .btn:hover {
@@ -2380,7 +2391,7 @@ kbd {
 
   .globe {
     position: relative;
-    height: min(64vh, calc(100vw / 1.0));
+    height: min(64vh, calc(100vw / 1));
     min-height: 300px;
     flex-shrink: 0;
   }

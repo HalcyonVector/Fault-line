@@ -6,14 +6,58 @@ import { pointToSegmentKm } from '../lib/geo';
 import type { PlateContext, PlateKind } from '../types';
 
 const PLATE_NAMES: Record<string, string> = {
-  AF: 'Africa', AM: 'Amur', AN: 'Antarctica', AP: 'Altiplano', AR: 'Arabia', AS: 'Aegean Sea', AT: 'Anatolia',
-  AU: 'Australia', BH: "Bird's Head", BR: 'Balmoral Reef', BS: 'Banda Sea', BU: 'Burma', CA: 'Caribbean',
-  CL: 'Caroline', CO: 'Cocos', CR: 'Conway Reef', EA: 'Easter', EU: 'Eurasia', FT: 'Futuna', GP: 'Galapagos',
-  IN: 'India', JF: 'Juan de Fuca', JZ: 'Juan Fernandez', KE: 'Kermadec', MA: 'Mariana', MN: 'Manus', MO: 'Maoke',
-  MS: 'Molucca Sea', NA: 'North America', NB: 'North Bismarck', ND: 'North Andes', NH: 'New Hebrides',
-  NI: "Niuafo'ou", NZ: 'Nazca', OK: 'Okhotsk', ON: 'Okinawa', PA: 'Pacific', PM: 'Panama', PS: 'Philippine Sea',
-  RI: 'Rivera', SA: 'South America', SB: 'South Bismarck', SC: 'Scotia', SL: 'Shetland', SO: 'Somalia',
-  SS: 'Solomon Sea', SU: 'Sunda', SW: 'Sandwich', TI: 'Timor', TO: 'Tonga', WL: 'Woodlark', YA: 'Yangtze',
+  AF: 'Africa',
+  AM: 'Amur',
+  AN: 'Antarctica',
+  AP: 'Altiplano',
+  AR: 'Arabia',
+  AS: 'Aegean Sea',
+  AT: 'Anatolia',
+  AU: 'Australia',
+  BH: "Bird's Head",
+  BR: 'Balmoral Reef',
+  BS: 'Banda Sea',
+  BU: 'Burma',
+  CA: 'Caribbean',
+  CL: 'Caroline',
+  CO: 'Cocos',
+  CR: 'Conway Reef',
+  EA: 'Easter',
+  EU: 'Eurasia',
+  FT: 'Futuna',
+  GP: 'Galapagos',
+  IN: 'India',
+  JF: 'Juan de Fuca',
+  JZ: 'Juan Fernandez',
+  KE: 'Kermadec',
+  MA: 'Mariana',
+  MN: 'Manus',
+  MO: 'Maoke',
+  MS: 'Molucca Sea',
+  NA: 'North America',
+  NB: 'North Bismarck',
+  ND: 'North Andes',
+  NH: 'New Hebrides',
+  NI: "Niuafo'ou",
+  NZ: 'Nazca',
+  OK: 'Okhotsk',
+  ON: 'Okinawa',
+  PA: 'Pacific',
+  PM: 'Panama',
+  PS: 'Philippine Sea',
+  RI: 'Rivera',
+  SA: 'South America',
+  SB: 'South Bismarck',
+  SC: 'Scotia',
+  SL: 'Shetland',
+  SO: 'Somalia',
+  SS: 'Solomon Sea',
+  SU: 'Sunda',
+  SW: 'Sandwich',
+  TI: 'Timor',
+  TO: 'Tonga',
+  WL: 'Woodlark',
+  YA: 'Yangtze',
 };
 
 const BOUNDARY_CLASSES: Record<string, { kind: PlateKind; label: string }> = {
@@ -34,14 +78,19 @@ const COLS = 360 / CELL_DEG;
 const ROWS = 180 / CELL_DEG;
 
 const cellOf = (lon: number, lat: number): [number, number] => {
-  const c = Math.floor((((lon + 180) % 360) + 360) % 360 / CELL_DEG) % COLS;
+  const c = Math.floor(((((lon + 180) % 360) + 360) % 360) / CELL_DEG) % COLS;
   const r = Math.min(ROWS - 1, Math.max(0, Math.floor((lat + 90) / CELL_DEG)));
   return [c, r];
 };
 
 // Spatial grid index: each step is filed under every cell its bounding box touches.
 const grid = new Map<number, number[]>();
-const { steps, stride, classes, boundaries } = data as { steps: number[]; stride: number; classes: string[]; boundaries: string[] };
+const { steps, stride, classes, boundaries } = data as {
+  steps: number[];
+  stride: number;
+  classes: string[];
+  boundaries: string[];
+};
 for (let i = 0; i < steps.length; i += stride) {
   const [c1, r1] = cellOf(steps[i], steps[i + 1]);
   const [c2, r2] = cellOf(steps[i + 2], steps[i + 3]);
@@ -67,7 +116,9 @@ function range(a: number, b: number): number[] {
  * beneath B, 'A/B' means B subducts beneath A (e.g. NZ\SA: Nazca under South
  * America, SU/AU: Australia under Sunda).
  */
-export function describeBoundary(code: string): Pick<PlateContext, 'code' | 'plates' | 'subducting' | 'overriding'> {
+export function describeBoundary(
+  code: string,
+): Pick<PlateContext, 'code' | 'plates' | 'subducting' | 'overriding'> {
   const sep = code.includes('\\') ? '\\' : code.includes('/') ? '/' : '-';
   const [a, b] = code.split(sep);
   const plates: [string, string] = [PLATE_NAMES[a] ?? a, PLATE_NAMES[b] ?? b];
@@ -82,14 +133,21 @@ export function describeBoundary(code: string): Pick<PlateContext, 'code' | 'pla
  * Classify a point by its nearest plate boundary step. Returns null when the
  * nearest boundary is further than `MAX_BOUNDARY_DISTANCE_KM` (intraplate).
  */
-export function classifyPoint(lon: number, lat: number, maxKm = MAX_BOUNDARY_DISTANCE_KM): PlateContext | null {
+export function classifyPoint(
+  lon: number,
+  lat: number,
+  maxKm = MAX_BOUNDARY_DISTANCE_KM,
+): PlateContext | null {
   if (!Number.isFinite(lon) || !Number.isFinite(lat)) return null;
   const reachDeg = Math.ceil(maxKm / 111 / CELL_DEG);
   const [c0, r0] = cellOf(lon, lat);
   const seen = new Set<number>();
   let best: { d: number; i: number } | null = null;
   // Longitude cells shrink toward the poles, so widen the column search there.
-  const colReach = Math.min(COLS / 2, Math.ceil(reachDeg / Math.max(0.1, Math.cos((lat * Math.PI) / 180))));
+  const colReach = Math.min(
+    COLS / 2,
+    Math.ceil(reachDeg / Math.max(0.1, Math.cos((lat * Math.PI) / 180))),
+  );
   for (let dr = -reachDeg; dr <= reachDeg; dr++) {
     const r = r0 + dr;
     if (r < 0 || r >= ROWS) continue;

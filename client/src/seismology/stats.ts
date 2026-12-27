@@ -27,9 +27,18 @@ export interface HistogramBin {
 }
 
 /** Fixed-width histogram over [min, max). Values outside are clamped into the end bins. */
-export function histogram(values: number[], min: number, max: number, width: number): HistogramBin[] {
+export function histogram(
+  values: number[],
+  min: number,
+  max: number,
+  width: number,
+): HistogramBin[] {
   const n = Math.max(1, Math.round((max - min) / width));
-  const bins: HistogramBin[] = Array.from({ length: n }, (_, i) => ({ from: min + i * width, to: min + (i + 1) * width, count: 0 }));
+  const bins: HistogramBin[] = Array.from({ length: n }, (_, i) => ({
+    from: min + i * width,
+    to: min + (i + 1) * width,
+    count: 0,
+  }));
   for (const v of values) {
     if (!Number.isFinite(v)) continue;
     const i = Math.min(n - 1, Math.max(0, Math.floor((v - min) / width + 1e-9)));
@@ -139,7 +148,13 @@ export function summarizeCatalog(quakes: Quake[]): CatalogSummary {
   let feltReports = 0;
   let tsunamiFlags = 0;
   const depth: Record<DepthBand, number> = { shallow: 0, intermediate: 0, deep: 0 };
-  const plateKinds: Record<string, number> = { subduction: 0, convergent: 0, transform: 0, divergent: 0, intraplate: 0 };
+  const plateKinds: Record<string, number> = {
+    subduction: 0,
+    convergent: 0,
+    transform: 0,
+    divergent: 0,
+    intraplate: 0,
+  };
   for (const q of quakes) {
     if (!largest || q.mag > largest.mag) largest = q;
     totalJoules += magnitudeToJoules(q.mag);

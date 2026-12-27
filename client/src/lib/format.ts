@@ -22,7 +22,13 @@ export function formatUtc(timeMs: number): string {
 
 /** Local wall-clock time with weekday, in the viewer's own time zone. */
 export function formatLocal(timeMs: number): string {
-  return new Date(timeMs).toLocaleString(undefined, { weekday: 'short', hour: '2-digit', minute: '2-digit', day: 'numeric', month: 'short' });
+  return new Date(timeMs).toLocaleString(undefined, {
+    weekday: 'short',
+    hour: '2-digit',
+    minute: '2-digit',
+    day: 'numeric',
+    month: 'short',
+  });
 }
 
 /** Distances: "850 m", "12 km", "1,240 km". */

@@ -3,7 +3,15 @@ import { searchCities, type City } from '../lib/cities';
 import { formatPopulation } from '../lib/format';
 
 /** A small accessible combobox over the bundled city list. */
-export function CitySearch({ onPick, placeholder = 'Search a city', autoFocus }: { onPick: (c: City) => void; placeholder?: string; autoFocus?: boolean }) {
+export function CitySearch({
+  onPick,
+  placeholder = 'Search a city',
+  autoFocus,
+}: {
+  onPick: (c: City) => void;
+  placeholder?: string;
+  autoFocus?: boolean;
+}) {
   const [q, setQ] = useState('');
   const [active, setActive] = useState(0);
   const listId = useId();
@@ -42,7 +50,12 @@ export function CitySearch({ onPick, placeholder = 'Search a city', autoFocus }:
       {results.length > 0 && (
         <ul id={listId} role="listbox" className="city-results">
           {results.map((c, i) => (
-            <li key={`${c.name}-${c.country}-${c.lat}`} id={`${listId}-${i}`} role="option" aria-selected={i === active}>
+            <li
+              key={`${c.name}-${c.country}-${c.lat}`}
+              id={`${listId}-${i}`}
+              role="option"
+              aria-selected={i === active}
+            >
               <button type="button" onMouseEnter={() => setActive(i)} onClick={() => pick(c)}>
                 <span>
                   {c.name}

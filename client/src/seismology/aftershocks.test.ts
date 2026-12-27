@@ -1,13 +1,37 @@
 import { describe, it, expect } from 'vitest';
 import {
-  omoriIntegral, expectedAftershocks, aftershockProbability, forecastTable,
-  ruptureLengthKm, aftershockZoneKm, summarizeSequence, RJ_GENERIC,
+  omoriIntegral,
+  expectedAftershocks,
+  aftershockProbability,
+  forecastTable,
+  ruptureLengthKm,
+  aftershockZoneKm,
+  summarizeSequence,
+  RJ_GENERIC,
 } from './aftershocks';
 import type { Quake } from '../types';
 
 const q = (id: string, mag: number, lon: number, lat: number, time: number): Quake => ({
-  id, mag, lon, lat, time, depthKm: 10, magType: null, place: '', updated: null, url: null, felt: null, cdi: null,
-  mmi: null, alert: null, status: null, tsunami: 0, sig: 0, net: null, type: 'earthquake', plate: null,
+  id,
+  mag,
+  lon,
+  lat,
+  time,
+  depthKm: 10,
+  magType: null,
+  place: '',
+  updated: null,
+  url: null,
+  felt: null,
+  cdi: null,
+  mmi: null,
+  alert: null,
+  status: null,
+  tsunami: 0,
+  sig: 0,
+  net: null,
+  type: 'earthquake',
+  plate: null,
 });
 
 describe('omoriIntegral', () => {

@@ -1,5 +1,13 @@
 import { describe, it, expect } from 'vitest';
-import { computeCoverFit, computeContainFit, centerOn, clampScale, zoomAroundPoint, clampPan, MAX_ZOOM_MULTIPLIER } from './panZoom';
+import {
+  computeCoverFit,
+  computeContainFit,
+  centerOn,
+  clampScale,
+  zoomAroundPoint,
+  clampPan,
+  MAX_ZOOM_MULTIPLIER,
+} from './panZoom';
 
 describe('computeCoverFit', () => {
   it('scales to fill the wider axis and crops the other when aspect ratios differ (square container)', () => {

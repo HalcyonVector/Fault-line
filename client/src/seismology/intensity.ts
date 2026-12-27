@@ -11,7 +11,16 @@
 // real attenuation differs by region (stable cratons carry shaking much
 // further). It is a rough estimate, not a ShakeMap.
 
-const C = { c1: 12.27, c2: 2.27, c3: 0.1304, c4: -1.3, c5: -0.000707, c6: 1.95, c7: -0.577, rt: 30 };
+const C = {
+  c1: 12.27,
+  c2: 2.27,
+  c3: 0.1304,
+  c4: -1.3,
+  c5: -0.000707,
+  c6: 1.95,
+  c7: -0.577,
+  rt: 30,
+};
 
 export const MIN_MMI = 1;
 export const MAX_MMI = 10;
@@ -24,7 +33,8 @@ export function estimateMmi(mag: number, epicentralKm: number, depthKm: number):
   const logR = Math.log10(r);
   const b = Math.max(0, Math.log10(r / C.rt));
   const m6 = mag - 6;
-  const mmi = C.c1 + C.c2 * m6 + C.c3 * m6 * m6 + C.c4 * logR + C.c5 * r + C.c6 * b + C.c7 * mag * logR;
+  const mmi =
+    C.c1 + C.c2 * m6 + C.c3 * m6 * m6 + C.c4 * logR + C.c5 * r + C.c6 * b + C.c7 * mag * logR;
   return Math.min(MAX_MMI, Math.max(MIN_MMI, mmi));
 }
 
@@ -33,7 +43,12 @@ export function estimateMmi(mag: number, epicentralKm: number, depthKm: number):
  * `targetMmi`. 0 if even the epicentre doesn't reach it. MMI falls
  * monotonically with distance, so a bisection is enough.
  */
-export function radiusForMmi(mag: number, depthKm: number, targetMmi: number, maxKm = 3000): number {
+export function radiusForMmi(
+  mag: number,
+  depthKm: number,
+  targetMmi: number,
+  maxKm = 3000,
+): number {
   if (estimateMmi(mag, 0, depthKm) < targetMmi) return 0;
   if (estimateMmi(mag, maxKm, depthKm) >= targetMmi) return maxKm;
   let lo = 0;

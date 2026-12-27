@@ -7,7 +7,12 @@ const router = Router();
 router.get('/', async (req, res) => {
   const range = typeof req.query.range === 'string' ? req.query.range : DEFAULT_RANGE;
   if (!RANGES[range]) {
-    return res.status(400).json({ error: 'bad_range', message: `range must be one of ${Object.keys(RANGES).join(', ')}` });
+    return res
+      .status(400)
+      .json({
+        error: 'bad_range',
+        message: `range must be one of ${Object.keys(RANGES).join(', ')}`,
+      });
   }
   try {
     res.set('Cache-Control', 'no-store');
@@ -20,7 +25,8 @@ router.get('/', async (req, res) => {
 
 // USGS event ids are short alphanumerics such as us6000pi9w or ci38457511.
 router.get('/:id/observed', async (req, res) => {
-  if (!/^[a-z0-9_-]{4,40}$/i.test(req.params.id)) return res.status(400).json({ error: 'bad_id', message: 'Not a USGS event id' });
+  if (!/^[a-z0-9_-]{4,40}$/i.test(req.params.id))
+    return res.status(400).json({ error: 'bad_id', message: 'Not a USGS event id' });
   try {
     res.json(await fetchObserved(req.params.id));
   } catch (err) {

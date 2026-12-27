@@ -1,5 +1,12 @@
 import { describe, it, expect } from 'vitest';
-import { formatRelativeTime, formatUtc, formatKm, formatPercent, formatPopulation, formatCoords } from './format';
+import {
+  formatRelativeTime,
+  formatUtc,
+  formatKm,
+  formatPercent,
+  formatPopulation,
+  formatCoords,
+} from './format';
 
 describe('format', () => {
   it('relative time', () => {

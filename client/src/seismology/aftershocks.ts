@@ -28,12 +28,27 @@ export function omoriIntegral(t1: number, t2: number, p: number, c: number): num
 }
 
 /** Expected number of aftershocks >= `minMag` between t1 and t2 days after the mainshock. */
-export function expectedAftershocks(mainMag: number, minMag: number, t1Days: number, t2Days: number, params: RjParams = RJ_GENERIC): number {
-  return 10 ** (params.a + params.b * (mainMag - minMag)) * omoriIntegral(t1Days, t2Days, params.p, params.c);
+export function expectedAftershocks(
+  mainMag: number,
+  minMag: number,
+  t1Days: number,
+  t2Days: number,
+  params: RjParams = RJ_GENERIC,
+): number {
+  return (
+    10 ** (params.a + params.b * (mainMag - minMag)) *
+    omoriIntegral(t1Days, t2Days, params.p, params.c)
+  );
 }
 
 /** Probability of at least one aftershock >= `minMag` between t1 and t2 days after the mainshock. */
-export function aftershockProbability(mainMag: number, minMag: number, t1Days: number, t2Days: number, params: RjParams = RJ_GENERIC): number {
+export function aftershockProbability(
+  mainMag: number,
+  minMag: number,
+  t1Days: number,
+  t2Days: number,
+  params: RjParams = RJ_GENERIC,
+): number {
   return 1 - Math.exp(-expectedAftershocks(mainMag, minMag, t1Days, t2Days, params));
 }
 
@@ -55,8 +70,15 @@ export function forecastTable(mainMag: number, mainTimeMs: number, nowMs: number
   const thresholds = [
     { minMag: 3, label: 'M3+' },
     { minMag: 5, label: 'M5+' },
-    { minMag: Math.max(5.5, Math.round(mainMag * 10) / 10), label: `Larger than this (M${mainMag.toFixed(1)}+)` },
-  ].filter((t, i, all) => all.findIndex((o) => o.minMag === t.minMag) === i && (t.minMag < mainMag || i === all.length - 1));
+    {
+      minMag: Math.max(5.5, Math.round(mainMag * 10) / 10),
+      label: `Larger than this (M${mainMag.toFixed(1)}+)`,
+    },
+  ].filter(
+    (t, i, all) =>
+      all.findIndex((o) => o.minMag === t.minMag) === i &&
+      (t.minMag < mainMag || i === all.length - 1),
+  );
   return thresholds.map(({ minMag, label }) => ({
     minMag,
     label,
@@ -107,7 +129,12 @@ export function summarizeSequence(main: Quake, catalog: Quake[]): SequenceSummar
       } else {
         aftershocks.push(q);
       }
-    } else if (q.time < t0 && q.mag > main.mag && d <= parentZone && t0 - q.time < 30 * MS_PER_DAY) {
+    } else if (
+      q.time < t0 &&
+      q.mag > main.mag &&
+      d <= parentZone &&
+      t0 - q.time < 30 * MS_PER_DAY
+    ) {
       if (!parent || q.mag > parent.mag) parent = q;
     }
   }

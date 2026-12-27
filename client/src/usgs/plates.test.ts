@@ -20,9 +20,18 @@ describe('geo helpers', () => {
 
 describe('describeBoundary', () => {
   it('reads Bird subduction polarity from the separator', () => {
-    expect(describeBoundary('NZ\\SA')).toMatchObject({ subducting: 'Nazca', overriding: 'South America' });
-    expect(describeBoundary('SU/AU')).toMatchObject({ subducting: 'Australia', overriding: 'Sunda' });
-    expect(describeBoundary('NA-PA')).toMatchObject({ plates: ['North America', 'Pacific'], subducting: null });
+    expect(describeBoundary('NZ\\SA')).toMatchObject({
+      subducting: 'Nazca',
+      overriding: 'South America',
+    });
+    expect(describeBoundary('SU/AU')).toMatchObject({
+      subducting: 'Australia',
+      overriding: 'Sunda',
+    });
+    expect(describeBoundary('NA-PA')).toMatchObject({
+      plates: ['North America', 'Pacific'],
+      subducting: null,
+    });
   });
 });
 

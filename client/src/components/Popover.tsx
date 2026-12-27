@@ -1,7 +1,19 @@
 import { useEffect, useRef, type ReactNode } from 'react';
 
 /** A small anchored panel that closes on outside click or Escape. */
-export function Popover({ open, onClose, children, label, align = 'right' }: { open: boolean; onClose: () => void; children: ReactNode; label: string; align?: 'left' | 'right' }) {
+export function Popover({
+  open,
+  onClose,
+  children,
+  label,
+  align = 'right',
+}: {
+  open: boolean;
+  onClose: () => void;
+  children: ReactNode;
+  label: string;
+  align?: 'left' | 'right';
+}) {
   const ref = useRef<HTMLDivElement>(null);
   useEffect(() => {
     if (!open) return;
